@@ -35,25 +35,50 @@ const CORS = {
 };
 const rules = (list: string) => RULES_TEMPLATE.replace("{{LIST}}", list || "(無)");
 
-const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+type MediaType = "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+const MEDIA_TYPES: string[] = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const MAX_PRODUCTS = 500; // 與前端 index.html 的 MAX_PRODUCTS 一致
+const clean = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+
+// 密碼比對用固定時間,避免從回應時間猜出內容
+function safeEqual(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
+}
 type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 const EFFORTS: Effort[] = ["low", "medium", "high", "xhigh", "max"];
 
 export async function handleCount(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
   try {
     const passcode = Deno.env.get("APP_PASSCODE");
-    if (passcode && req.headers.get("x-app-passcode") !== passcode) return json({ error: "unauthorized" }, 401);
+    if (passcode && !safeEqual(req.headers.get("x-app-passcode") ?? "", passcode)) return json({ error: "unauthorized" }, 401);
 
-    const { image, media_type = "image/jpeg", products = [], hints = [], points = false } = await req.json();
-    if (!image) return json({ error: "missing image" }, 400);
-    if (!MEDIA_TYPES.includes(media_type)) return json({ error: "unsupported media_type" }, 400);
+    let body: Record<string, unknown>;
+    try {
+      body = await req.json();
+    } catch {
+      return json({ error: "invalid json" }, 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid body" }, 400);
+    const { image, media_type = "image/jpeg", hints = [], points = false } = body;
+    if (typeof image !== "string" || !image) return json({ error: "missing image" }, 400);
+    if (typeof media_type !== "string" || !MEDIA_TYPES.includes(media_type)) return json({ error: "unsupported media_type" }, 400);
+    const mediaType = media_type as MediaType;
     if (image.length > 7_000_000) return json({ error: "image too large" }, 413);
 
-    // 排序以確保相同商品集合產生完全相同的前綴(快取命中的關鍵)
-    const list = [...products]
-      .slice(0, 500)
-      .sort((a: { code: string }, b: { code: string }) => String(a.code).localeCompare(String(b.code)))
+    // 商品清單:去掉換行與過長的內容(避免破壞「一行一個商品」的格式),
+    // 先排序再截斷,確保相同商品集合產生完全相同的前綴(快取命中的關鍵)。
+    // 用字元碼比較而不是 localeCompare,結果不受執行環境的語系影響。
+    const list = (Array.isArray(body.products) ? body.products : [])
+      .filter((p: unknown) => p && typeof p === "object")
+      .map((p: { code?: unknown; name?: unknown }) => ({ code: clean(p.code, 64), name: clean(p.name, 120) }))
+      .filter((p: { code: string }) => p.code)
+      .sort((a: { code: string }, b: { code: string }) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0))
+      .slice(0, MAX_PRODUCTS)
       .map((p: { code: string; name: string }) => `${p.code} | ${p.name}`)
       .join("\n");
 
@@ -72,7 +97,8 @@ export async function handleCount(req: Request): Promise<Response> {
 
     const effort = Deno.env.get("COUNT_EFFORT") ?? "medium";
     const ttl = Deno.env.get("COUNT_CACHE_TTL") === "1h" ? "1h" : "5m";
-    const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
+    // 逾時與重試要比前端的 90 秒等待短,否則使用者已經放棄了後端還在跑、還在計費
+    const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY"), timeout: 75_000, maxRetries: 1 });
 
     const msg = await client.messages.create({
       model: Deno.env.get("COUNT_MODEL") ?? "claude-sonnet-5-5",
@@ -83,7 +109,7 @@ export async function handleCount(req: Request): Promise<Response> {
       messages: [{
         role: "user",
         content: [
-          { type: "image", source: { type: "base64", media_type, data: image } },
+          { type: "image", source: { type: "base64", media_type: mediaType, data: image } },
           { type: "text", text: userText },
         ],
       }],
@@ -101,11 +127,17 @@ export async function handleCount(req: Request): Promise<Response> {
 
     const text = msg.content.find((c) => c.type === "text")?.text ?? "";
     const m = text.match(/\{[\s\S]*\}/);
-    const items = m ? JSON.parse(m[0]).items ?? [] : [];
-    return json({ items, usage });
+    let items: unknown = [];
+    try {
+      items = m ? JSON.parse(m[0]).items : [];
+    } catch {
+      return json({ error: "bad model output", usage }, 502);
+    }
+    return json({ items: Array.isArray(items) ? items : [], usage });
   } catch (e) {
-    if (e instanceof Anthropic.APIError) return json({ error: "upstream " + e.status }, 502);
-    return json({ error: String(e) }, 500);
+    if (e instanceof Anthropic.APIError) return json({ error: "upstream " + (e.status ?? "error") }, 502);
+    console.error("count-photo 未預期錯誤:", e instanceof Error ? e.name : "unknown"); // 不記錄內容
+    return json({ error: "internal error" }, 500);
   }
 }
 

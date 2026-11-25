@@ -18,6 +18,15 @@ description: 倉庫盤點專案(stock-count/)的開發與維運知識。凡是�
 | `stock-count/eval/run_eval.py` | 準確度與成本評測(階段 0) |
 | `stock-count/eval/README.md` | 主檔格式、人工計數格式、報告怎麼看 |
 
+## 改程式之前
+
+1. 先讀 `stock-count/ARCHITECTURE.md`:狀態與儲存的規則、擴充點、為什麼維持單一檔案。
+2. 改完跑全部檢查:`cd stock-count/test && DENO=/路徑/deno npm test`(型別檢查、後端 48 項、前端 72 項、即時點貨 37 項;不需要金鑰)。PR 會在 GitHub 上自動跑同一套。
+3. 為新功能或修掉的 bug 補測試,並拿修改前的版本跑一次,確認新測試真的會失敗。
+4. 前端最容易踩的坑:以商品代碼為鍵的物件要用 `dict()`;讀進來的資料要經過 `norm*`;改了 `master` 或 `mem` 要呼叫對應的 `save(...)`,否則排序快取不會更新;寫進 HTML 的文字要 `esc()`。
+5. `stock-count/` 底下不能放 `package.json`(Deno 會因此無法啟動),測試工具的設定在 `stock-count/test/package.json`。
+6. 寫檔時 BOM 的跳脫寫法(反斜線 u FEFF)可能被轉成看不見的實際字元。`test/run-all.sh` 會檢查原始碼裡有沒有實際的 BOM。
+
 ## 修改後端時必守的規則
 
 1. **提示詞唯一來源是 `_shared/count.ts`**:`RULES_TEMPLATE`(含 `{{LIST}}` 佔位符)、`USER_TEXT`、`POINTS_TEXT`、`HINT_HEADER`。評測腳本用正規表示式讀這四個常數,**改名或改格式會讓評測失效**。辨識邏輯**只在這個檔案改**,不要在 `index.ts` 或 `nas/server.ts` 另寫一份。
@@ -132,7 +141,7 @@ description: 倉庫盤點專案(stock-count/)的開發與維運知識。凡是�
 - **測試**:`DENO=... node stock-count/test/live.test.js`(假鏡頭 + NAS 伺服器 + 模擬的 Claude,29 項)。
 - **實測(2026-11-15,公開貨架資料集 12 張、279 件,同一份提示詞,經子代理執行)**:標點模式計數 12/12 張全對,點全部落在商品上;純數字對照同樣全對;分品項時約有少數品牌認錯。細節與限制見設計文件 8.2。**仍未驗證**:正式 API 路徑、使用者倉庫的包裝食品照片、真實手機操作。不要把這個結果說成「已在使用者場景驗證」。
 - **評分工具**:`eval/score_points.py`(點與標註框一對一配對,可輸出疊圖)。自動定格的門檻(`DIFF_MAX`、`STEADY_NEED`)是估計值,要在真實手機上調整。
-- **已知小問題**:圓點顏色只有 8 種,超過 8 個品項會重複。
+- 定格的畫面與點位會存在本機(`sc_live`、`sc_live_img`),重新整理後還原;切到別的 App 再回來會自動重新開鏡頭。
 - **下一階段**:手機端執行不分品項的商品偵測模型,取景時就即時框出並計數(設計文件第 7 節)。
 
 ## Supabase 部署紀錄

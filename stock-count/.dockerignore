@@ -7,3 +7,8 @@ nas/.env.*
 .git
 **/node_modules
 *.md
+
+# 測試工具不進映像
+test/
+nas/test/
+docs/
