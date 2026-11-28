@@ -1,0 +1,43 @@
+# 盤點程式的自動檢查:有人改 stock-count/ 就跑一次全部測試。
+# 不會呼叫真實的 Claude API,也不需要任何金鑰。
+name: stock-count
+
+on:
+  pull_request:
+    paths:
+      - "stock-count/**"
+      - ".github/workflows/stock-count.yml"
+  push:
+    branches: [main]
+    paths:
+      - "stock-count/**"
+      - ".github/workflows/stock-count.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stock-count-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: stock-count/test # package.json 放在這裡,原因見該檔的 description
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: "2.9.6" # 與 nas/Dockerfile 相同
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm test

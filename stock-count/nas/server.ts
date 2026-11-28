@@ -11,7 +11,7 @@
 //   PORT               預設 8787
 //   WEB_DIR            網頁檔所在資料夾,預設為此檔的上一層
 //   RATE_PER_MIN       每個來源每分鐘最多幾次辨識,預設 12
-//   TRUST_PROXY        設 1 時,以 X-Forwarded-For 第一段作為來源(前面有反向代理時才設)
+//   TRUST_PROXY        設 1 時,以 X-Forwarded-For 最後一段作為來源(前面有「一層」反向代理時才設)
 //   COUNT_MODEL / COUNT_EFFORT / COUNT_CACHE_TTL  見 _shared/count.ts
 import { handleCount } from "../supabase/functions/_shared/count.ts";
 
@@ -79,7 +79,9 @@ setInterval(() => {
 
 function clientIp(req: Request, info: Deno.ServeHandlerInfo): string {
   if (TRUST_PROXY) {
-    const f = req.headers.get("x-forwarded-for")?.split(",")[0].trim();
+    // 取最後一段:那是我們信任的反向代理親自附加的。前面幾段是連線方自己填的,
+    // 可以任意偽造;若取第一段,每次換一個假位址就能繞過流量限制。
+    const f = req.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
     if (f) return f;
   }
   return (info.remoteAddr as Deno.NetAddr).hostname;
@@ -106,7 +108,7 @@ Deno.serve({ port: PORT, hostname: "0.0.0.0" }, async (req, info) => {
         else if (wait) res = jsonRes({ error: "too many requests" }, 429, { "Retry-After": String(wait) });
         else res = await handleCount(req);
       } else {
-        res = await handleCount(req); // OPTIONS 等
+        res = await handleCount(req); // OPTIONS 回應 CORS;其他方法回 405
       }
     } else if (req.method === "GET" || req.method === "HEAD") {
       res = await serveStatic(path);

@@ -11,6 +11,9 @@ const DENO=process.env.DENO||'deno',ROOT=path.resolve(__dirname,'..');
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 let lastReq=null,mode='pts';
 const mock=http.createServer((req,res)=>{let b='';req.on('data',d=>b+=d);req.on('end',()=>{lastReq=JSON.parse(b);
+ if(mode==='slow'){mode='pts';return setTimeout(()=>reply(res),1500)}
+ reply(res)})});
+function reply(res){{
  if(mode==='err'){res.writeHead(500,{'content-type':'application/json'});return res.end('{"type":"error","error":{"type":"api_error","message":"x"}}')}
  const items=mode==='pts'?[
   {code:'A1',name:'洋芋片',count:3,confidence:'high',note:'',points:[[100,100],[300,100],[500,100]]},
@@ -19,7 +22,7 @@ const mock=http.createServer((req,res)=>{let b='';req.on('data',d=>b+=d);req.on(
   :[{code:'A1',name:'洋芋片',count:4,confidence:'high',note:''}];
  res.writeHead(200,{'content-type':'application/json'});
  res.end(JSON.stringify({id:'m',type:'message',role:'assistant',model:'x',stop_reason:'end_turn',stop_sequence:null,
-  content:[{type:'text',text:JSON.stringify({items})}],usage:{input_tokens:1,cache_creation_input_tokens:0,cache_read_input_tokens:0,output_tokens:1}}))})});
+  content:[{type:'text',text:JSON.stringify({items})}],usage:{input_tokens:1,cache_creation_input_tokens:0,cache_read_input_tokens:0,output_tokens:1}}))}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{await new Promise(r=>mock.listen(9911,'127.0.0.1',r));
  const env={...process.env,NO_PROXY:'127.0.0.1',ANTHROPIC_BASE_URL:'http://127.0.0.1:9911',ANTHROPIC_API_KEY:'k',APP_PASSCODE:'pw',PORT:'8794',WEB_DIR:ROOT,RATE_PER_MIN:'1000'};
@@ -99,6 +102,35 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  await p.click('#liveOk');await p.waitForFunction(()=>!live||live.items.length===0);
  const m3=await p.evaluate(()=>JSON.parse(localStorage.getItem('sc_mem')));
  ok(m3.sku.C3.n===n0&&await p.evaluate(()=>JSON.parse(localStorage.getItem('sc_counts')).C3)===c0+2,'手動點的計入但不當作 AI 的學習紀錄');
+ // 定格後被打斷(重新整理):畫面與點位要還原
+ mode='pts';await p.waitForFunction(()=>live&&live.items.length>=2,null,{timeout:15000});
+ await tap(0.9,0.9);                                   // 補一個點,確認還原的是修改後的狀態
+ const before=await p.evaluate(()=>JSON.stringify(live.items.map(i=>[i.code,i.pts.length])));
+ await p.reload();
+ await p.waitForFunction(()=>typeof live!=='undefined'&&live&&live.items.length>=2,null,{timeout:8000});
+ ok(await p.evaluate(()=>JSON.stringify(live.items.map(i=>[i.code,i.pts.length])))===before,'重新整理後還原定格的點位 '+before);
+ ok(await p.locator('#lc').isVisible()&&await p.locator('#liveOk').isVisible()&&(await p.innerText('#liveMsg')).includes('還原'),'還原後顯示定格畫面與計入按鈕');
+ const px2=await p.evaluate(()=>{const c=document.querySelector('#lc'),d=c.getContext('2d').getImageData(Math.round(c.width*0.5),Math.round(c.height*0.3),1,1).data;return d[0]+d[1]+d[2]});
+ ok(px2>0,'還原的畫面不是空白');
+ const cBefore=await p.evaluate(()=>JSON.parse(localStorage.getItem('sc_counts')).A1);
+ mode='nopts';await p.click('#liveOk');
+ await p.waitForFunction(()=>!live||live.items.length===1,null,{timeout:15000});
+ ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('sc_counts')).A1)>cBefore&&await p.evaluate(()=>!localStorage.getItem('sc_live')||JSON.parse(localStorage.getItem('sc_live')).items.length===1),'還原後可以計入,並接著拍下一格');
+ // 切到別的 App 再回來:取景中要自動重新開鏡頭
+ await p.click('#liveRetry');await p.waitForFunction(()=>!live&&lstream,null,{timeout:8000});
+ const setHidden=v=>p.evaluate(v=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});document.dispatchEvent(new Event('visibilitychange'))},v);
+ mode='err';await setHidden(true);
+ ok(await p.evaluate(()=>!lstream&&!ltimer),'切到背景時關閉相機');
+ await setHidden(false);await p.waitForFunction(()=>lstream,null,{timeout:8000}).catch(()=>{});
+ ok(await p.evaluate(()=>!!lstream&&liveOn),'切回來時自動重新開鏡頭(不會停在黑畫面)');
+ // 辨識還沒回來就按「關閉鏡頭」:晚到的結果要作廢,不能把畫面又叫回來
+ await p.waitForFunction(()=>live,null,{timeout:15000});
+ mode='slow';await p.click('#liveRetry');
+ await p.waitForFunction(()=>lbusy,null,{timeout:15000});
+ await p.click('#liveStop');await wait(2500);
+ ok(await p.evaluate(()=>!live&&!liveOn&&!lbusy)&&await p.locator('#liveBtn').isVisible()&&!(await p.locator('#liveAct').isVisible()),'關閉後才回來的辨識結果被作廢');
+ await p.click('#liveBtn');await p.waitForFunction(()=>live,null,{timeout:15000});
+ ok(await p.evaluate(()=>{const a=colorOf(3),b=colorOf(8),c=colorOf(9),d=colorOf(20);return new Set([a,b,c,d]).size===4&&b.startsWith('hsl')}),'超過 8 種商品時顏色不重複');
  // 關閉鏡頭
  await p.click('#liveStop');
  ok(await p.evaluate(()=>!lstream&&!ltimer)&&await p.locator('#liveBtn').isVisible(),'關閉鏡頭後釋放相機');

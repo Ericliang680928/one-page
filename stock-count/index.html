@@ -121,10 +121,11 @@ ul.l{margin:4px 0;padding-left:20px}ul.l li{margin:2px 0}
 <section id="master" class="hide">
   <div class="card">
     <b>匯入 ERP 商品與庫存</b>
-    <p class="mut">CSV 欄位順序:<code>條碼,品名,ERP帳面數量</code>(第一列為標題)。從 ERP 匯出後用 Excel 存成 CSV(UTF-8)即可。</p>
+    <p class="mut">需要三欄:<code>條碼、品名、數量</code>。有標題列時會依標題找欄位,順序不拘;UTF-8 或 Big5 都可以。Excel 請把條碼欄設為「文字」。</p>
     <label class="p">選擇 CSV<input type="file" id="csv" accept=".csv,text/csv"></label>
     <button class="s" id="demoBtn">載入範例資料</button>
     <p class="mut" id="mCount"></p>
+    <p class="mut" id="mInfo"></p>
   </div>
   <div class="card">
     <b>拍照辨識後端</b>
@@ -151,6 +152,7 @@ ul.l{margin:4px 0;padding-left:20px}ul.l li{margin:2px 0}
   <div class="card">
     <div class="row"><b>實盤 vs ERP</b><button class="p" id="exp" style="margin-left:auto">匯出 CSV</button></div>
     <p class="mut">只列出有差異的商品;盤點中尚未掃到的商品視為 0。</p>
+    <label class="row" style="min-height:44px"><input type="checkbox" id="diffCounted" style="width:24px;height:24px"> 只看已盤點的商品(只盤一個區域時用)</label>
     <div style="overflow-x:auto"><table id="dt"></table></div>
   </div>
   <button class="s" id="newBtn">匯出後:開始新的盤點(清空本次)</button>
@@ -168,36 +170,73 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function showWarn(t){const w=$('#warn');w.textContent=t;w.classList.remove('hide')}
 
 // ---------- 狀態 ----------
-let master=LS('sc_master')||{};   // code -> {name, erp, custom?}
-let counts=LS('sc_counts')||{};   // code -> qty
-let locs=LS('sc_locs')||{};       // code -> [區位]
-let order=LS('sc_order')||[];     // 加入順序(最近在後)
-let aiItems=LS('sc_ai')||[];      // 尚未確認的辨識結果(中斷後可還原)
-let batch=LS('sc_batch')||[];     // 本張照片已確認項目的誤差,用來找混淆
+// 所有以商品代碼為鍵的物件都用「無原型」的字典:掃到 "constructor"、"__proto__" 這類字串也不會出錯。
+const dict=o=>Object.assign(Object.create(null),o&&typeof o==='object'&&!Array.isArray(o)?o:{});
+const arr=a=>Array.isArray(a)?a:[];
+const num=v=>Number.isFinite(+v)?+v:0;
+const SCHEMA=2;                    // 儲存格式版本;改變格式時加一,並在 migrate() 補上轉換
+function migrate(from){ /* 目前 1 → 2 不需轉換:載入時的正規化已處理缺少的欄位 */ }
+function normMaster(o){const m=dict();for(const [c,v] of Object.entries(dict(o)))if(v&&typeof v==='object'){m[c]={name:String(v.name??c),erp:num(v.erp)};if(v.custom)m[c].custom=true}return m}
+function normCounts(o){const m=dict();for(const [c,v] of Object.entries(dict(o)))if(Number.isFinite(+v))m[c]=Math.max(0,+v);return m}
+function normLocs(o){const m=dict();for(const [c,v] of Object.entries(dict(o)))if(Array.isArray(v))m[c]=v.map(String);return m}
+function normMem(m){ // 學習記憶:載入與匯入都經過這裡,缺欄位補預設、型別不對的丟掉
+  m=m&&typeof m==='object'?m:{};
+  const out={sku:dict(),alias:dict(),glob:{n:num(m.glob?.n),hiN:num(m.glob?.hiN),hiOk:num(m.glob?.hiOk)},sessions:num(m.sessions),on:m.on!==false};
+  for(const [c,v] of Object.entries(dict(m.sku))){
+    if(!v||typeof v!=='object')continue;
+    const conf=dict();for(const [o,k] of Object.entries(dict(v.conf)))if(num(k)>0)conf[o]=num(k);
+    out.sku[c]={n:num(v.n),sumErr:num(v.sumErr),sumAbs:num(v.sumAbs),hiN:num(v.hiN),hiOk:num(v.hiOk),fp:num(v.fp),miss:num(v.miss),conf,
+      note:String(v.note||'').slice(0,100),depth:Math.min(999,Math.max(1,Math.round(num(v.depth))||1))};
+  }
+  for(const [n,c] of Object.entries(dict(m.alias)))if(typeof c==='string')out.alias[n]=c;
+  return out;
+}
+{const ver=LS('sc_schema')||1;if(ver<SCHEMA)migrate(ver);SV('sc_schema',SCHEMA)}
+let master=normMaster(LS('sc_master'));   // code -> {name, erp, custom?}
+let counts=normCounts(LS('sc_counts'));   // code -> qty
+let locs=normLocs(LS('sc_locs'));         // code -> [區位]
+let order=arr(LS('sc_order')).map(String);// 加入順序(最近在後)
+let aiItems=arr(LS('sc_ai'));             // 尚未確認的辨識結果(中斷後可還原)
+let batch=arr(LS('sc_batch'));            // 本張照片已確認項目的誤差,用來找混淆
 let sessionDone=!!LS('sc_done');
-const memBase=()=>({sku:{},alias:{},glob:{n:0,hiN:0,hiOk:0},sessions:0,on:true});
-let mem=Object.assign(memBase(),LS('sc_mem')||{});
-const save=()=>{SV('sc_master',master);SV('sc_counts',counts);SV('sc_locs',locs);SV('sc_order',order);
-  SV('sc_ai',aiItems);SV('sc_batch',batch);SV('sc_done',sessionDone);SV('sc_mem',mem)};
+let mem=normMem(LS('sc_mem'));
+// 分段儲存:save() 全存;save('counts','order') 只存有變動的部分(每掃一件不必重寫整份主檔)
+const STORE={master:()=>master,counts:()=>counts,locs:()=>locs,order:()=>order,ai:()=>aiItems,batch:()=>batch,done:()=>sessionDone,mem:()=>mem};
+let remCache=null,sortCache=null,zeroIdx=null; // 由狀態推導出來的快取,儲存時依變動的部分失效
+function save(...keys){
+  remCache=null;
+  if(!keys.length||keys.includes('master'))zeroIdx=sortCache=null;
+  if(keys.includes('mem'))sortCache=null;          // 排序用到「常漏掉」次數
+  for(const k of keys.length?keys:Object.keys(STORE))SV('sc_'+k,STORE[k]());
+}
 const nm=c=>master[c]?.name||'未建檔商品';
-const skuOf=c=>mem.sku[c]||(mem.sku[c]={n:0,sumErr:0,sumAbs:0,hiN:0,hiOk:0,fp:0,miss:0,conf:{},note:''});
+const skuOf=c=>mem.sku[c]||(mem.sku[c]={n:0,sumErr:0,sumAbs:0,hiN:0,hiOk:0,fp:0,miss:0,conf:dict(),note:'',depth:1});
 const mcodes=()=>Object.keys(master).filter(c=>!master[c].custom);
+const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}; // 本地日期
+// 條碼前導 0 不一致(UPC 12 碼與 EAN 13 碼)時,仍對應到主檔裡的同一個商品
+function resolveCode(c){
+  c=String(c).trim();
+  if(c in master||!/^\d+$/.test(c))return c;
+  if(!zeroIdx){zeroIdx=new Map();for(const k of Object.keys(master))if(/^\d+$/.test(k)){const z=k.replace(/^0+/,'');zeroIdx.set(z,zeroIdx.has(z)?null:k)}} // 有歧義的記為 null
+  return zeroIdx.get(c.replace(/^0+/,''))||c;
+}
 
 // ---------- 復原 ----------
 const undoStack=[];
 function snapshot(label,withAI){
-  undoStack.push({label,counts:{...counts},locs:JSON.stringify(locs),order:[...order],
+  undoStack.push({label,counts:{...counts},locs:JSON.stringify(locs),order:[...order],done:sessionDone,
     ai:withAI?JSON.stringify({aiItems,batch,mem}):null});
   if(undoStack.length>30)undoStack.shift();
   $('#undoBtn').disabled=false;
 }
 function undo(){
   const u=undoStack.pop(); if(!u)return;
-  counts=u.counts; locs=JSON.parse(u.locs); order=u.order;
-  if(u.ai){const a=JSON.parse(u.ai);aiItems=a.aiItems;batch=a.batch;mem=a.mem;renderAI();renderMem()}
+  counts=dict(u.counts); locs=normLocs(JSON.parse(u.locs)); order=u.order; sessionDone=u.done;
+  if(u.ai){const a=JSON.parse(u.ai);aiItems=a.aiItems;batch=a.batch;mem=normMem(a.mem);renderAI();renderMem()}
   $('#undoBtn').disabled=!undoStack.length;
   save();renderAll();toast('已復原:'+u.label,false);
 }
+function clearUndo(){undoStack.length=0;$('#undoBtn').disabled=true}
 $('#undoBtn').onclick=undo;$('#snackUndo').onclick=undo;
 let snackT;
 function toast(msg,canUndo=true){
@@ -236,25 +275,32 @@ function pick({title,query='',allowNew=false,newName='',onPick}){
     d.querySelector('#dq').oninput=e=>{const pos=e.target.selectionStart;draw(e.target.value);const i=d.querySelector('#dq');i.focus();i.setSelectionRange(pos,pos)};
     d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       let c=b.dataset.c;
-      if(b.dataset.new){c=nbCode(newName);if(!master[c])master[c]={name:newName,erp:0,custom:true}}
+      if(b.dataset.new){
+        c=nbCode(newName);for(let k=1;c in master&&master[c].name!==newName;k++)c=nbCode(newName)+'-'+k; // 雜湊碰撞時換一個代碼
+        if(!(c in master)){master[c]={name:newName,erp:0,custom:true};save('master')}
+      }
       closeDlg();onPick(c);
     });
   };
   draw(query);$('#ov').classList.remove('hide');
 }
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').classList.contains('hide'))closeDlg()});
 
 // ---------- 加入 / 顯示 ----------
 function touch(code){order=order.filter(c=>c!==code);order.push(code)}
-function add(code,n=1,label,noSnap){
-  code=String(code).trim(); if(!code)return;
-  if(!noSnap)snapshot(label||('加入 '+nm(code)));
+function bump(code,n){ // 只改資料,不存檔也不重畫;批次計入時用,最後再一次存檔與重畫
   counts[code]=Math.max(0,(counts[code]||0)+n);
   touch(code);
   const l=$('#loc').value.trim();
   if(l){locs[code]=locs[code]||[]; if(!locs[code].includes(l))locs[code].push(l)}
-  save();renderAll();
-  if(!noSnap)toast(`${nm(code)} → ${counts[code]}`);
+}
+function add(code,n=1,label){ // 單筆加入:可復原、立即存檔與重畫
+  code=String(code).trim(); if(!code)return;
+  snapshot(label||('加入 '+nm(code)));
+  bump(code,n);
+  save('counts','locs','order');renderAll();
+  toast(`${nm(code)} → ${counts[code]}`);
 }
 function renderAll(){renderList();renderProgress();renderRemaining()}
 function renderList(){
@@ -271,12 +317,13 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('#list').addEventListener('change',e=>{
   if(!e.target.matches('input'))return;
   const k=e.target.dataset.k;snapshot('修改 '+nm(k));
-  counts[k]=Math.max(0,parseInt(e.target.value)||0);save();renderAll();
+  counts[k]=Math.max(0,parseInt(e.target.value)||0);save('counts');renderAll();
 });
 
 // 進度與「還沒盤」清單:把要記住的事交給畫面
-function remaining(){
-  return mcodes().filter(c=>!(c in counts)).sort((a,b)=>(mem.sku[b]?.miss||0)-(mem.sku[a]?.miss||0)||master[a].name.localeCompare(master[b].name,'zh-Hant'));
+function remaining(){ // 排序很貴(幾千個品名的中文比較),所以排好的順序留到主檔或記憶變動為止;每次只重新過濾
+  if(!sortCache)sortCache=mcodes().sort((a,b)=>(mem.sku[b]?.miss||0)-(mem.sku[a]?.miss||0)||master[a].name.localeCompare(master[b].name,'zh-Hant'));
+  return remCache||(remCache=sortCache.filter(c=>!(c in counts)));
 }
 function renderProgress(){
   const tot=mcodes().length;
@@ -307,7 +354,8 @@ $('#rem').addEventListener('click',e=>{
 // 手動輸入:有歧義時讓人選,不再靜默選第一個
 function manualAdd(){
   const v=$('#manual').value.trim(); if(!v)return;
-  if(master[v]){add(v);$('#manual').value='';return}
+  const rc=resolveCode(v);
+  if(rc in master){add(rc);$('#manual').value='';return}
   const m=findMatches(v);
   if(m.length===1){add(m[0]);$('#manual').value='';return}
   pick({title:m.length?'找到多個,請選一個':'找不到,請搜尋或新增',query:v,allowNew:true,newName:v,onPick:c=>{add(c);$('#manual').value=''}});
@@ -315,7 +363,7 @@ function manualAdd(){
 $('#addBtn').onclick=manualAdd;
 $('#manual').addEventListener('keydown',e=>{if(e.key==='Enter')manualAdd()});
 $('#clearBtn').onclick=()=>{if(confirm('確定放棄並清除本次盤點?(無法復原)')){resetSession()}};
-function resetSession(){counts={};locs={};order=[];aiItems=[];batch=[];sessionDone=false;undoStack.length=0;$('#undoBtn').disabled=true;save();renderAll();renderAI()}
+function resetSession(){counts=dict();locs=dict();order=[];aiItems=[];batch=[];sessionDone=false;clearUndo();save();renderAll();renderAI()}
 
 // 完成本次盤點:最後檢查 + 學習常漏掉的商品
 $('#doneBtn').onclick=()=>{
@@ -335,9 +383,9 @@ $('#doneBtn').onclick=()=>{
 $('#newBtn').onclick=()=>{if(confirm('確定開始新的盤點?本次資料會清空,請確認已匯出差異報表。'))resetSession(),showTab('count')};
 
 // ---------- 掃描 ----------
-let stream=null,timer=null,busy=false,last='',lastSeen=0;
+let stream=null,timer=null,busy=false,last='',lastSeen=0,scanSeq=0;
 function stopScan(){
-  clearInterval(timer);timer=null;busy=false;
+  scanSeq++;clearInterval(timer);timer=null;busy=false;
   stream&&stream.getTracks().forEach(t=>t.stop());stream=null;
   $('#cam').classList.add('hide');
 }
@@ -346,7 +394,9 @@ $('#scanBtn').onclick=async()=>{
   liveStop();
   if(!('BarcodeDetector' in window)){$('#scanMsg').textContent='此瀏覽器不支援條碼掃描(建議 Android Chrome),請用手動輸入。';return}
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const my=++scanSeq,st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    if(my!==scanSeq||liveOn||document.hidden){st.getTracks().forEach(t=>t.stop());return} // 等待期間已按停止或改用即時點貨
+    stream=st;
     const v=$('#cam');v.srcObject=stream;v.classList.remove('hide');await v.play();
     const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});
     last='';
@@ -355,7 +405,7 @@ $('#scanBtn').onclick=async()=>{
       try{
         const r=await det.detect(v),t=Date.now();
         if(r.length){
-          const c=r[0].rawValue;
+          const c=resolveCode(r[0].rawValue);
           // 同一條碼持續在畫面中只算一次;離開畫面 0.8 秒後再出現才再算
           if(c!==last||t-lastSeen>800){
             add(c);
@@ -369,45 +419,85 @@ $('#scanBtn').onclick=async()=>{
   }catch(e){stream=null;$('#scanMsg').textContent='無法開啟相機:'+e.message+'(需 HTTPS 並允許權限)'}
 };
 $('#stopBtn').onclick=stopScan;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopScan();liveCamOff()}});
+// 切到背景時關相機;回來時,若還在取景中(沒有定格、也沒有在辨識)就重新開鏡頭
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopScan();liveCamOff()}
+  else if(liveOn&&!live&&!lbusy)liveResume();
+});
 
 // ---------- 商品資料 ----------
-function parseCSV(t){
-  return t.replace(/^﻿/,'').split(/\r?\n/).filter(Boolean).map(l=>{
-    const o=[];let c='',q=false;
-    for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){o.push(c);c=''}else c+=ch}
-    o.push(c);return o.map(s=>s.trim())});
+function parseCSV(t){ // 支援引號內的逗號、換行與 "" 跳脫;分隔符號自動判斷(逗號、Tab、分號)
+  t=t.replace(/^\uFEFF/,'');
+  const first=t.split(/\r?\n/,1)[0]||'';
+  const delim=[',','\t',';'].map(d=>[first.split(d).length,d]).sort((a,b)=>b[0]-a[0])[0][1];
+  const rows=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===delim){row.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';rows.push(row);row=[]}
+    else c+=ch;
+  }
+  if(c!==''||row.length){row.push(c);rows.push(row)}
+  return rows.map(r=>r.map(x=>x.trim())).filter(r=>r.some(Boolean));
+}
+async function readText(f){ // 台灣的 ERP 常匯出 Big5;先嚴格當 UTF-8 解,失敗再用 Big5
+  const buf=await f.arrayBuffer();
+  try{return {text:new TextDecoder('utf-8',{fatal:true}).decode(buf),enc:'UTF-8'}}
+  catch(_){try{return {text:new TextDecoder('big5').decode(buf),enc:'Big5'}}catch(_){return {text:new TextDecoder().decode(buf),enc:'UTF-8(有無法辨識的字)'}}}
+}
+// 依標題文字找欄位,ERP 匯出的欄位順序不同也能用;新增別名只要改這裡
+const COLS={code:/條碼|barcode|品號|貨號|料號|編號|代號|code|sku/i,name:/品名|名稱|品項|name|商品/i,erp:/數量|庫存|帳面|結存|qty|quantity|stock/i};
+function mapColumns(rows){
+  const h=rows[0]||[],idx={},used=new Set();
+  for(const k of ['code','name','erp']){const i=h.findIndex((x,n)=>!used.has(n)&&COLS[k].test(x));if(i>=0){idx[k]=i;used.add(i)}}
+  if(idx.code!==undefined&&(idx.name!==undefined||idx.erp!==undefined))return {idx,data:rows.slice(1),how:'依標題'};
+  const noHeader=/^\d{6,}$/.test(h[0]||'');           // 第一格就是條碼 → 沒有標題列
+  return {idx:{code:0,name:1,erp:2},data:noHeader?rows:rows.slice(1),how:noHeader?'無標題列,依順序':'依順序'};
 }
 $('#csv').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  const rows=parseCSV(await f.text()).slice(1);
-  const customs=Object.fromEntries(Object.entries(master).filter(([,m])=>m.custom));
-  master={};let bad=0,dup=0;
-  rows.forEach(r=>{
-    if(!r[0])return;
-    if(/e\+/i.test(r[0]))bad++;
-    const erp=parseFloat((r[2]||'').replace(/,/g,''))||0;
-    if(master[r[0]]){dup++;master[r[0]].erp+=erp}else master[r[0]]={name:r[1]||r[0],erp};
+  const {text,enc}=await readText(f);
+  const rows=parseCSV(text),{idx,data,how}=mapColumns(rows);
+  const next=dict();let bad=0,dup=0;
+  data.forEach(r=>{
+    const code=r[idx.code];if(!code)return;
+    if(/^\d(\.\d+)?e\+\d+$/i.test(code))bad++;
+    const erp=idx.erp===undefined?0:parseFloat((r[idx.erp]||'').replace(/,/g,''))||0;
+    if(code in next){dup++;next[code].erp+=erp}else next[code]={name:(idx.name===undefined?'':r[idx.name])||code,erp};
   });
-  for(const [c,m] of Object.entries(customs))if(!master[c])master[c]=m; // 保留自訂商品
-  save();renderMaster();renderAll();
+  const n=Object.keys(next).length;
+  if(!n){alert('這個檔案裡找不到商品資料,原本的商品資料沒有變動。\n請確認檔案是 CSV,且有「條碼、品名、數量」欄位。');return}
+  for(const [c,m] of Object.entries(master))if(m.custom&&!(c in next))next[c]=m; // 保留自訂商品
+  master=next;save('master');renderMaster();renderAll();
+  const col=k=>idx[k]===undefined?'無':`第 ${idx[k]+1} 欄`;
+  $('#mInfo').textContent=`上次匯入:${n} 項(${how};條碼 ${col('code')}、品名 ${col('name')}、數量 ${col('erp')};編碼 ${enc})`;
   const w=[];
   if(bad)w.push(`${bad} 筆條碼像科學記號(如 4.71E+12),Excel 已破壞條碼,請把條碼欄設為「文字」後重新匯出。`);
   if(dup)w.push(`${dup} 筆條碼重複,已合併數量。`);
   if(w.length)alert(w.join('\n'));
 };
 $('#demoBtn').onclick=()=>{
-  master={'4710088410013':{name:'洋芋片 原味 50g',erp:120},'4710088410020':{name:'洋芋片 海苔 50g',erp:96},
-    '4710105001234':{name:'礦泉水 600ml',erp:240},'4710105005678':{name:'燕麥餅乾 家庭號',erp:48}};
-  save();renderMaster();renderAll();
+  if(mcodes().length&&!confirm('載入範例資料會取代目前的商品資料,確定嗎?'))return;
+  const next=dict({'4710088410013':{name:'洋芋片 原味 50g',erp:120},'4710088410020':{name:'洋芋片 海苔 50g',erp:96},
+    '4710105001234':{name:'礦泉水 600ml',erp:240},'4710105005678':{name:'燕麥餅乾 家庭號',erp:48}});
+  for(const [c,m] of Object.entries(master))if(m.custom&&!(c in next))next[c]=m;
+  master=next;save('master');$('#mInfo').textContent='';renderMaster();renderAll();
 };
-function renderMaster(){const n=mcodes().length;$('#mCount').textContent=n?`已載入 ${n} 項商品`:'尚未匯入商品資料'}
+const MAX_PRODUCTS=500; // 與後端 _shared/count.ts 的上限一致
+function renderMaster(){
+  const n=mcodes().length;
+  $('#mCount').textContent=n?`已載入 ${n} 項商品`+(Object.keys(master).length>MAX_PRODUCTS?`。注意:拍照辨識一次最多帶 ${MAX_PRODUCTS} 項商品清單,超過的商品 AI 會認不出來,請改用條碼。`:''):'尚未匯入商品資料';
+}
 
 // ---------- 差異 ----------
+const r3=v=>Math.round(v*1000)/1000;   // 避免 0.1+0.2 這類小數誤差
 function diffRows(){
+  const only=$('#diffCounted').checked;
   const keys=new Set([...Object.keys(master),...Object.keys(counts)]);
-  return [...keys].map(k=>{const erp=master[k]?.erp??0,real=counts[k]||0;
-    return{code:k,name:nm(k),erp,real,d:real-erp,loc:(locs[k]||[]).join('、')}})
+  return [...keys].filter(k=>!only||k in counts).map(k=>{const erp=master[k]?.erp??0,real=counts[k]||0;
+    return{code:k,name:nm(k),erp,real,d:r3(real-erp),loc:(locs[k]||[]).join('、')}})
     .filter(r=>r.d!==0).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
 }
 function renderDiff(){
@@ -420,11 +510,14 @@ function download(name,text,type){
   const u=URL.createObjectURL(new Blob([text],{type}));
   const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
 }
+// 文字欄位以 = + - @ 開頭時,Excel 會當成公式執行;前面加單引號讓它保持文字
+const csvText=v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
 $('#exp').onclick=()=>{
-  const q=s=>`"${String(s).replace(/"/g,'""')}"`;
-  const csv='﻿條碼,品名,ERP帳面,實盤,差異,區位\n'+diffRows().map(r=>[r.code,r.name,r.erp,r.real,r.d,r.loc].map(q).join(',')).join('\n');
-  download('盤點差異_'+new Date().toISOString().slice(0,10)+'.csv',csv,'text/csv');
+  const csv='\uFEFF條碼,品名,ERP帳面,實盤,差異,區位\n'+diffRows().map(r=>[csvText(r.code),csvText(r.name),r.erp,r.real,r.d,csvText(r.loc)].join(',')).join('\n');
+  download('盤點差異_'+today()+'.csv',csv,'text/csv');
 };
+$('#diffCounted').checked=!!LS('sc_diffCounted');
+$('#diffCounted').onchange=e=>{SV('sc_diffCounted',e.target.checked);renderDiff()};
 
 // ---------- 學習記憶(以檢索方式把過去經驗交給辨識) ----------
 const normName=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
@@ -477,13 +570,14 @@ function renderMem(){
     <details><summary>備註(${notes.length})</summary>${li(notes.map(([c,s])=>`${master[c].name}:${s.note}`))}</details>`;
 }
 $('#memOn').onchange=e=>{mem.on=e.target.checked;save();renderMem()};
-$('#memExp').onclick=()=>download('盤點學習記憶_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(mem,null,1),'application/json');
+$('#memExp').onclick=()=>download('盤點學習記憶_'+today()+'.json',JSON.stringify(mem,null,1),'application/json');
 $('#memImp').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const m=JSON.parse(await f.text());if(!m||typeof m.sku!=='object'||typeof m.alias!=='object')throw 0;
-    mem=Object.assign(memBase(),m);save();renderMem();alert('已匯入學習記憶')}catch(_){alert('檔案格式不正確')}
+    mem=normMem(m);clearUndo();save('mem');renderMem();renderAll();alert('已匯入學習記憶')}catch(_){alert('檔案格式不正確')}
 };
-$('#memClr').onclick=()=>{if(confirm('確定清除所有學習記憶?(無法復原)')){mem=memBase();save();renderMem();renderRemaining()}};
+// 清除後一併清空復原紀錄,否則按「復原」會把剛清掉的記憶帶回來
+$('#memClr').onclick=()=>{if(confirm('確定清除所有學習記憶?(無法復原)')){mem=normMem({});clearUndo();save('mem');renderMem();renderAll()}};
 
 // ---------- 拍照辨識 ----------
 $('#apiUrl').value=LS('sc_api')||'';$('#apiKey').value=LS('sc_key')||'';$('#apiPass').value=LS('sc_pass')||'';
@@ -504,15 +598,22 @@ function shrink(file,max=1600){ // 縮圖以節省流量
     img.src=u;
   });
 }
+const API_TIMEOUT=90000;
+const API_ERR={401:'未授權(請檢查存取密碼或 anon key)',413:'照片太大',422:'AI 拒絕處理這張照片',429:'太頻繁,請稍等幾秒再試'};
 async function apiCount(image,points){
   const url=LS('sc_api');
   const products=Object.entries(master).map(([code,m])=>({code,name:m.name}));
   const h={'Content-Type':'application/json'};const k=LS('sc_key'),p=LS('sc_pass');
   if(k){h.Authorization='Bearer '+k;h.apikey=k}
   if(p)h['x-app-passcode']=p;
-  const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify({image,media_type:'image/jpeg',products,hints:getHints(),points})});
-  if(!r.ok)throw new Error(r.status===401?'未授權(請檢查存取密碼或 anon key)':r.status===429?'太頻繁,請稍等幾秒再試':'HTTP '+r.status);
-  return (await r.json()).items||[];
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),API_TIMEOUT);
+  let r;
+  try{r=await fetch(url,{method:'POST',headers:h,signal:ctl.signal,body:JSON.stringify({image,media_type:'image/jpeg',products,hints:getHints(),points})})}
+  catch(e){throw new Error(e.name==='AbortError'?`等了 ${API_TIMEOUT/1000} 秒沒有回應,請再試一次`:'連不上辨識後端,請檢查網路或後端網址')}
+  finally{clearTimeout(tm)}
+  if(!r.ok)throw new Error(API_ERR[r.status]||(r.status>=500?`後端或 AI 服務暫時有問題(HTTP ${r.status})`:'HTTP '+r.status));
+  let j;try{j=await r.json()}catch(_){throw new Error('後端回應格式不正確')}
+  return arr(j.items).filter(x=>x&&typeof x==='object');
 }
 const okPt=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(+p[0])&&Number.isFinite(+p[1]);
 const clamp=v=>Math.min(1000,Math.max(0,Math.round(+v)));
@@ -530,18 +631,22 @@ function normItems(raw){ // 對應主檔、套用別名、合併同商品;pts �
   }
   return Object.values(merged);
 }
+let photoBusy=false;
 $('#photo').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const url=LS('sc_api');
   if(!url){$('#photoMsg').textContent='請先到「商品與設定」填入後端網址。';return}
+  if(photoBusy){$('#photoMsg').textContent='上一張還在辨識中,請稍等…';return}
   if(aiItems.length&&!confirm(`上一張照片還有 ${aiItems.length} 項沒確認,要丟掉嗎?`))return;
-  $('#photoMsg').textContent='辨識中…';aiItems=[];batch=[];renderAI();save();
+  photoBusy=true;
+  $('#photoMsg').textContent='辨識中…';aiItems=[];batch=[];renderAI();save('ai','batch');
   try{
     const image=await shrink(f);
-    aiItems=normItems(await apiCount(image,false));save();
+    aiItems=normItems(await apiCount(image,false));save('ai');
     $('#photoMsg').textContent=aiItems.length?'請核對數量,按 ✓ 計入(紅字為信心較低):':'沒有辨識到商品。';
     renderAI();
   }catch(err){$('#photoMsg').textContent='辨識失敗:'+err.message}
+  finally{photoBusy=false}
 };
 function renderAI(){
   const el=bulkTrusted()?bulkEligible():[];
@@ -556,9 +661,9 @@ function renderAI(){
     <button data-i="${i}" data-a="ok" class="ok" aria-label="計入">✓</button>
     <button data-i="${i}" data-a="skip" aria-label="略過">✕</button>${x.code?`<button data-i="${i}" data-a="note" aria-label="備註">📝</button>`:''}</div></div>`}).join('');
 }
-function commit(x,learnIt=true){if(learnIt)learn(x);add(x.code,x.count,null,true)}
+function commit(x,learnIt=true){if(learnIt)learn(x);bump(x.code,x.count)} // 存檔與重畫交給 afterAI
 function afterAI(){if(!aiItems.length&&batch.length)analyzeBatch();save();renderAI();renderAll();renderMem()}
-$('#aiRes').addEventListener('change',e=>{if(e.target.matches('input')){aiItems[+e.target.dataset.i].count=Math.max(0,parseInt(e.target.value)||0);save()}});
+$('#aiRes').addEventListener('change',e=>{const x=e.target.matches('input')&&aiItems[+e.target.dataset.i];if(x){x.count=Math.max(0,parseInt(e.target.value)||0);save('ai')}});
 $('#aiRes').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const i=+b.dataset.i,x=aiItems[i];if(!x)return;
@@ -569,7 +674,7 @@ $('#aiRes').addEventListener('click',e=>{
   }
   if(b.dataset.a==='note'){
     const t=prompt('給 AI 的備註(例如:這個常放在最後排、包裝有兩種版本):',mem.sku[x.code]?.note||'');
-    if(t!==null){skuOf(x.code).note=t.trim().slice(0,100);save();renderMem()}
+    if(t!==null){skuOf(x.code).note=t.trim().slice(0,100);save('mem');renderMem()}
     return;
   }
   const go=()=>{snapshot('確認 '+nm(x.code),true);commit(x);aiItems.splice(aiItems.indexOf(x),1);afterAI();toast(`${nm(x.code)} → ${counts[x.code]}`)};
@@ -586,8 +691,9 @@ $('#aiBulk').addEventListener('click',e=>{
 
 // ---------- 即時點貨:即時取景 → 拿穩自動定格 → 每件標一個點 → 點一下修正 ----------
 const COLORS=['#e11d48','#2563eb','#16a34a','#d97706','#9333ea','#0891b2','#db2777','#65a30d'];
+const colorOf=i=>i<COLORS.length?COLORS[i]:`hsl(${Math.round(i*137.5)%360} 75% 42%)`; // 超過 8 種時用黃金角產生不重複的顏色
 const TICK=150,STEADY_NEED=900,DIFF_MAX=6,CONTRAST_MIN=6,HIT=32;
-let lstream=null,ltimer=null,prevG=null,steadyMs=0,lbusy=false,liveOn=false;
+let lstream=null,ltimer=null,prevG=null,steadyMs=0,lbusy=false,liveOn=false,capSeq=0;
 let live=null;                                   // 定格後:{items:[{code,name,confidence,note,base,orig,pts}],sel}
 const frame=document.createElement('canvas');    // 定格的畫面
 const gcv=document.createElement('canvas');gcv.width=32;gcv.height=24;
@@ -606,13 +712,21 @@ const unitsOf=it=>it.base+it.pts.length;
 const lmsg=t=>{$('#liveMsg').textContent=t};
 
 function liveCamOff(){clearInterval(ltimer);ltimer=null;lstream&&lstream.getTracks().forEach(t=>t.stop());lstream=null}
+// 定格的畫面與點位存在本機,重新整理或被打斷後可以接著做。存不下(空間不足)就放棄保存,不影響操作。
+function saveLiveImg(){try{localStorage.setItem('sc_live_img',frame.toDataURL('image/jpeg',0.7))}catch(e){try{localStorage.removeItem('sc_live_img')}catch(_){}}}
+function saveLive(){try{if(live)localStorage.setItem('sc_live',JSON.stringify(live));else{localStorage.removeItem('sc_live');localStorage.removeItem('sc_live_img')}}catch(e){}}
+function liveShowFrozen(){
+  $('#liveWrap').classList.remove('hide');$('#liveStop').classList.remove('hide');$('#liveBtn').classList.add('hide');
+  $('#lv').classList.add('hide');$('#lc').classList.remove('hide');$('#shotBtn').classList.add('hide');
+}
 function liveStop(){
-  liveCamOff();liveOn=false;live=null;lbusy=false;
+  capSeq++;                                       // 讓還在等待的辨識結果作廢
+  liveCamOff();liveOn=false;live=null;lbusy=false;saveLive();
   ['liveWrap','shotBtn','liveStop','liveAct'].forEach(i=>$('#'+i).classList.add('hide'));
   $('#liveBtn').classList.remove('hide');$('#liveLegend').innerHTML='';lmsg('');
 }
 async function liveResume(){ // 回到即時取景,等下一次定格
-  live=null;$('#liveLegend').innerHTML='';$('#liveAct').classList.add('hide');
+  live=null;saveLive();$('#liveLegend').innerHTML='';$('#liveAct').classList.add('hide');
   $('#lc').classList.add('hide');$('#lv').classList.remove('hide');$('#shotBtn').classList.remove('hide');
   try{
     if(!lstream){
@@ -620,6 +734,7 @@ async function liveResume(){ // 回到即時取景,等下一次定格
       const v=$('#lv');v.srcObject=lstream;await v.play();
     }
   }catch(e){liveStop();lmsg('無法開啟相機:'+e.message+'(需 HTTPS 並允許權限;不行的話請用下方「拍照辨識」)');return}
+  if(!liveOn||document.hidden){liveCamOff();return}   // 等待相機期間已關閉或切到背景
   prevG=null;steadyMs=0;$('#steadyBar').style.width='0';
   lmsg('對準一格貨架,拿穩不動就會自動定格。');
   clearInterval(ltimer);ltimer=setInterval(liveTick,TICK);
@@ -639,13 +754,14 @@ function liveTick(){
 }
 async function liveCapture(){
   const v=$('#lv');if(lbusy||live||!v.videoWidth)return;
+  const my=++capSeq;
   lbusy=true;clearInterval(ltimer);ltimer=null;
   const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));
   frame.width=Math.round(v.videoWidth*k);frame.height=Math.round(v.videoHeight*k);
   frame.getContext('2d').drawImage(v,0,0,frame.width,frame.height);
   navigator.vibrate&&navigator.vibrate(40);
   const lc=$('#lc');lc.width=frame.width;lc.height=frame.height;lc.getContext('2d').drawImage(frame,0,0);
-  $('#lv').classList.add('hide');lc.classList.remove('hide');$('#shotBtn').classList.add('hide');
+  liveShowFrozen();
   let items=[];
   if(!LS('sc_api'))lmsg('尚未設定辨識後端:請按「＋ 其他商品」選商品,再點畫面上的每一件。');
   else{
@@ -656,28 +772,29 @@ async function liveCapture(){
       lmsg(items.length?'每個點代表一件。點圓點=刪除,點空白=補上(補到下方選取的商品)。':'沒有辨識到商品。可按「＋ 其他商品」後自己點。');
     }catch(err){lmsg('辨識失敗:'+err.message+'。仍可按「＋ 其他商品」後自己點,或重拍。')}
   }
-  if(!liveOn){lbusy=false;return}                 // 等待期間使用者已關閉
+  if(my!==capSeq||!liveOn)return;                 // 等待期間使用者已關閉或重新開始,這個結果作廢
   live={items,sel:items.length?0:-1};lbusy=false;
-  $('#liveAct').classList.remove('hide');liveDraw();
+  saveLiveImg();$('#liveAct').classList.remove('hide');liveDraw();
 }
 function liveDraw(){
   const lc=$('#lc'),g=lc.getContext('2d');g.drawImage(frame,0,0);
   const r=Math.max(9,lc.width*0.013);
   live.items.forEach((it,i)=>{
-    g.fillStyle=COLORS[i%COLORS.length];g.strokeStyle='#fff';g.lineWidth=r*0.3;
+    g.fillStyle=colorOf(i);g.strokeStyle='#fff';g.lineWidth=r*0.3;
     it.pts.forEach(([x,y])=>{g.beginPath();g.arc(x/1000*lc.width,y/1000*lc.height,i===live.sel?r*1.2:r,0,6.2832);g.fill();g.stroke()});
   });
   let tot=0;
   $('#liveLegend').innerHTML=live.items.map((it,i)=>{
     const d=depthOf(it.code),n=unitsOf(it)*d;tot+=n;
     return `<div class="item${i===live.sel?' sel':''}" data-li="${i}">
-      <div><span class="sw" style="background:${COLORS[i%COLORS.length]}"></span>${esc(it.code?nm(it.code):(it.name||'未知商品'))}${it.code?'':'<span class="badge">按此指定商品</span>'}
+      <div><span class="sw" style="background:${colorOf(i)}"></span>${esc(it.code?nm(it.code):(it.name||'未知商品'))}${it.code?'':'<span class="badge">按此指定商品</span>'}
         <div class="${it.confidence==='low'?'bad':'mut'}">${it.confidence==='manual'?'手動':'信心:'+esc(it.confidence)}${it.fromAlias?' · 依你之前的選擇':''}${it.base?` · 另有 ${it.base} 件 AI 未標位置 <button data-lb="${i}" data-d="-1" aria-label="減一">−</button><button data-lb="${i}" data-d="1" aria-label="加一">+</button>`:''}${it.note?' · '+esc(it.note):''}</div></div>
       <div style="text-align:right;white-space:nowrap"><b style="font-size:22px">${n}</b> 件
         <div class="mut">每點 ×<input type="number" inputmode="numeric" min="1" value="${d}" data-ld="${i}" ${it.code?'':'disabled'} aria-label="每點代表幾件(前後深度)" style="width:56px;min-height:36px;padding:4px;text-align:center"></div></div></div>`}).join('')
     +`<div class="row" style="margin-top:8px"><button class="s" id="liveAdd">＋ 其他商品</button><span class="mut" style="margin-left:auto">這一格合計 ${tot} 件</span></div>
       <p class="mut">後排被擋住?把「每點 ×」改成每一排的深度(例如前後 3 件就填 3),系統會記住這個商品的設定。</p>`;
   $('#liveOk').disabled=!live.items.some(it=>unitsOf(it)>0);
+  saveLive();
 }
 function liveSelect(code){ // 選取(或新增)一個商品,之後點空白處就補到它身上
   let i=live.items.findIndex(it=>it.code===code);
@@ -692,12 +809,12 @@ $('#lc').addEventListener('click',e=>{
   live.items.forEach((it,i)=>it.pts.forEach((p,j)=>{const d=Math.hypot(p[0]-x,(p[1]-y)*ar);if(d<bd){bd=d;best=[i,j]}}));
   if(best&&bd<=HIT)live.items[best[0]].pts.splice(best[1],1);
   else if(live.items[live.sel])live.items[live.sel].pts.push([clamp(x),clamp(y)]);
-  else return pick({title:'要點的是哪一個商品?',onPick:c=>{liveSelect(c);live.items[live.sel].pts.push([clamp(x),clamp(y)]);liveDraw()}});
+  else return pick({title:'要點的是哪一個商品?',onPick:c=>{if(!live)return;liveSelect(c);live.items[live.sel].pts.push([clamp(x),clamp(y)]);liveDraw()}});
   liveDraw();
 });
 $('#liveLegend').addEventListener('click',e=>{
   if(!live)return;
-  if(e.target.id==='liveAdd')return pick({title:'要點的是哪一個商品?',onPick:liveSelect});
+  if(e.target.id==='liveAdd')return pick({title:'要點的是哪一個商品?',onPick:c=>{if(live)liveSelect(c)}});
   const lb=e.target.closest('button[data-lb]');
   if(lb){const it=live.items[+lb.dataset.lb];it.base=Math.max(0,it.base+ +lb.dataset.d);return liveDraw()}
   if(e.target.matches('input'))return;
@@ -706,16 +823,17 @@ $('#liveLegend').addEventListener('click',e=>{
   if(it.code)return liveDraw();
   pick({title:`「${it.name||'未知商品'}」是哪一個商品?`,query:it.name||'',allowNew:true,newName:it.name||'未命名商品',onPick:c=>{
     if(it.name)mem.alias[normName(it.name)]=c;
+    if(!live.items.includes(it))return;            // 選單開著的期間畫面已換掉
     const ex=live.items.find(o=>o!==it&&o.code===c);
     if(ex){ex.pts.push(...it.pts);ex.base+=it.base;ex.orig+=it.orig;live.items.splice(live.items.indexOf(it),1);live.sel=live.items.indexOf(ex)}
     else it.code=c;
-    save();liveDraw();
+    save('mem');liveDraw();
   }});
 });
 $('#liveLegend').addEventListener('change',e=>{
   if(!live||!e.target.matches('input[data-ld]'))return;
   const it=live.items[+e.target.dataset.ld];if(!it.code)return;
-  skuOf(it.code).depth=Math.min(999,Math.max(1,parseInt(e.target.value)||1));save();liveDraw();
+  skuOf(it.code).depth=Math.min(999,Math.max(1,parseInt(e.target.value)||1));save('mem');liveDraw();
 });
 $('#liveOk').onclick=()=>{
   if(!live)return;
@@ -728,10 +846,10 @@ $('#liveOk').onclick=()=>{
     const u=unitsOf(it);
     if(!u){if(it.orig>0)skuOf(it.code).fp++;return}       // AI 說有、你全部刪掉 → 記為誤報,不計入
     if(it.confidence!=='manual')learn({code:it.code,count:u,orig:it.orig,confidence:it.confidence}); // 學習以「可見件數」為準,不含深度
-    const n=u*depthOf(it.code);add(it.code,n,null,true);tot+=n;
+    const n=u*depthOf(it.code);bump(it.code,n);tot+=n;
   });
   if(batch.length)analyzeBatch();
-  save();renderMem();toast(`已計入 ${tot} 件,請移到下一格`);
+  save();renderAll();renderMem();toast(`已計入 ${tot} 件,請移到下一格`);
   liveResume();
 };
 
@@ -743,6 +861,22 @@ if(!LS('sc_api')&&location.protocol.startsWith('http')){
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 renderAll();renderMaster();renderMem();renderAI();
+(function restoreLive(){ // 上次定格後還沒計入就被打斷 → 還原畫面與點位
+  const st=LS('sc_live');let img=null;try{img=localStorage.getItem('sc_live_img')}catch(e){}
+  if(!st||!Array.isArray(st.items)||!img){saveLive();return}
+  const im=new Image();
+  im.onload=()=>{
+    frame.width=im.width;frame.height=im.height;frame.getContext('2d').drawImage(im,0,0);
+    const lc=$('#lc');lc.width=im.width;lc.height=im.height;
+    live={sel:num(st.sel),items:st.items.filter(x=>x&&typeof x==='object').map(x=>({code:typeof x.code==='string'?x.code:null,name:String(x.name||''),
+      confidence:String(x.confidence||'medium'),note:String(x.note||''),fromAlias:!!x.fromAlias,base:Math.max(0,num(x.base)),orig:Math.max(0,num(x.orig)),
+      pts:arr(x.pts).filter(okPt).map(q=>[clamp(q[0]),clamp(q[1])])}))};
+    liveOn=true;liveShowFrozen();$('#liveAct').classList.remove('hide');liveDraw();
+    lmsg('已還原上次定格的畫面,可以接著修正後計入。');
+  };
+  im.onerror=()=>saveLive();
+  im.src=img;
+})();
 if(aiItems.length)$('#photoMsg').textContent=`上次還有 ${aiItems.length} 項辨識結果沒確認,已為你保留:`;
 </script>
 </body>

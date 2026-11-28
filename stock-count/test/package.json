@@ -1,0 +1,11 @@
+{
+  "name": "stock-count",
+  "private": true,
+  "description": "盤點程式的測試工具。放在 test/ 而不是上一層:Deno 會把上層的 package.json 當成套件設定,後端會因此無法啟動。",
+  "scripts": {
+    "test": "bash run-all.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
