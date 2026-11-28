@@ -1,420 +1,788 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<title>開喜商行 × 九田園農莊｜苗栗大湖水梨</title>
+<style id="app-style">:root{
+--color-bg:#fefbe9;--color-surface:#fbf0c7;--color-text:#16250f;--color-accent:#ff8c1a;--color-accent-2:#3fa129;
+--color-divider:color-mix(in srgb,#16250f 45%,transparent);
+--color-neutral-100:#faf7ee;--color-neutral-200:#ece8da;--color-neutral-300:#d8d4c4;--color-neutral-700:#5f5e50;--color-neutral-800:#434337;--color-neutral-900:#2c2d24;
+--color-accent-100:#fff2dc;--color-accent-200:#ffdca3;--color-accent-400:#ffa03d;--color-accent-600:#e06d00;--color-accent-700:#b34f00;--color-accent-900:#4a1f00;
+--color-accent-2-200:#c9f5ac;--color-accent-2-600:#2f8a1c;--color-accent-2-800:#164e0c;
+--color-sun:#ffd23f;
+--font-heading:"Archivo","Noto Sans TC",system-ui,sans-serif;--font-body:"Archivo","Noto Sans TC",system-ui,sans-serif;
+--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;
+--shadow-lg:0 12px 32px color-mix(in srgb,#2d2b2b 22%,transparent);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);font-size:15px;line-height:1.55;text-wrap:pretty}
+h1,h2,h3,h4{font-family:var(--font-heading);font-weight:800;line-height:1.12;letter-spacing:-.015em;margin:0 0 8px}
+p{margin:0 0 12px}
+a{color:var(--color-accent-700);text-underline-offset:3px}
+a:not(.btn):hover{color:var(--color-accent)}
+img{display:block;max-width:100%}
+figure{margin:0}
+figcaption{font-size:12px;margin-top:4px;color:var(--color-neutral-700)}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--color-accent-700);outline-offset:2px}
+[hidden]{display:none!important}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-decoration:none;font-family:var(--font-heading);font-weight:800;font-size:14px;line-height:1.2;color:var(--color-text);background:transparent;border:1px solid transparent;padding:8px 14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--color-accent);color:var(--color-text)}
+.btn-primary:hover:not(:disabled){background:var(--color-accent-400)}
+.btn-primary:active:not(:disabled){background:var(--color-accent-600)}
+.btn-secondary{border-color:var(--color-divider)}
+.btn-secondary:hover:not(:disabled){background:color-mix(in srgb,var(--color-text) 7%,transparent)}
+.btn-ghost{color:var(--color-accent-700);padding-inline:4px}
+.btn-ghost:hover{background:color-mix(in srgb,var(--color-accent) 12%,transparent)}
+.btn-danger{border-color:#a32a12;color:#8a1f0a}
+.btn-danger:hover{background:#fde8e3}
+.btn-sm{padding:4px 10px;font-size:13px}
+.tag{display:inline-flex;align-items:center;font-size:12px;letter-spacing:.02em;padding:3px 10px}
+.tag-accent{background:var(--color-sun);color:var(--color-accent-900)}
+.tag-accent-2{background:var(--color-accent-2-200);color:var(--color-accent-2-800)}
+.tag-neutral{background:var(--color-neutral-200);color:var(--color-neutral-800)}
+.table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.table th{text-align:left;font-size:12px;letter-spacing:.08em;color:var(--color-neutral-700);padding:8px;border-bottom:2px solid var(--color-divider)}
+.table td{padding:10px 8px;border-bottom:1px solid var(--color-divider);vertical-align:top}
+.table tbody tr:hover{background:color-mix(in srgb,var(--color-text) 4%,transparent)}
+.input{width:100%;min-height:38px;padding:6px 10px;font:inherit;font-size:14px;color:var(--color-text);background:#fff;border:1px solid var(--color-divider);border-radius:0}
+.input:hover{border-color:color-mix(in srgb,var(--color-text) 65%,transparent)}
+.input:focus-visible{border-color:var(--color-accent-700);outline-offset:0}
+textarea.input{min-height:84px;resize:vertical;line-height:1.6}
+.dialog-backdrop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--color-neutral-900) 55%,transparent)}
+.dialog{width:min(440px,100%);max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--color-bg);box-shadow:var(--shadow-lg)}
+.dialog.wide{width:min(780px,100%)}
+.dialog-title{font-family:var(--font-heading);font-weight:800;font-size:20px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+
+/* ---------- public site ---------- */
+.px{padding-left:clamp(20px,5vw,72px);padding-right:clamp(20px,5vw,72px)}
+.wrap{max-width:1200px;margin:0 auto}
+.sec{border-top:2px solid var(--color-divider);padding-top:clamp(40px,6vw,88px);padding-bottom:clamp(40px,6vw,88px)}
+.eyebrow{display:block;font-size:13px;letter-spacing:.14em;color:var(--color-accent-700);margin-bottom:12px}
+.h2{font-size:clamp(28px,3.6vw,44px);margin:0 0 32px}
+.ann{background:var(--color-accent-2-600);color:#fff;text-align:center;padding:10px 20px;font-size:14px;font-weight:600;white-space:pre-line}
+.sh{position:sticky;top:0;z-index:20;background:var(--color-bg);border-bottom:2px solid var(--color-divider);display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}
+.brandrow{display:flex;align-items:baseline;gap:12px;min-width:0}
+.brand{font-weight:800;font-size:19px;letter-spacing:.02em;white-space:nowrap}
+.brand-sub{font-size:12px;letter-spacing:.12em;color:var(--color-neutral-700);white-space:nowrap}
+.snav{display:flex;align-items:center;gap:clamp(10px,2vw,26px);flex-wrap:wrap;justify-content:flex-end}
+.snav a:not(.btn){font-size:13px;text-decoration:none;color:var(--color-text);white-space:nowrap}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.hero{padding-top:clamp(40px,7vw,96px)}
+.hero h1{font-size:clamp(40px,6.4vw,86px);line-height:1.08;letter-spacing:-.01em;margin:0}
+.hero h1 span{display:block}
+.hero-p{font-size:17px;line-height:1.7;max-width:54ch;margin:clamp(24px,4vw,44px) 0 24px;white-space:pre-line}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero-fig{margin-top:clamp(28px,5vw,56px)}
+.hero-fig img{width:100%;height:clamp(260px,48vw,560px);object-fit:cover}
+.stats{padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(32px,5vw,64px)}
+.stats .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:32px 24px}
+.stat-v{font-size:clamp(30px,3.4vw,46px);font-weight:800;line-height:1.1;color:var(--color-accent-700);margin:0}
+.stat-l{font-size:13px;letter-spacing:.1em;color:var(--color-neutral-800);margin:12px 0 0}
+.g{display:grid;gap:clamp(20px,3vw,40px)}
+.g260{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g300{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cp{border-top:2px solid var(--color-divider);padding-top:16px}
+.cp img,.ph{width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:16px}
+.cp.sq img{aspect-ratio:1/1}
+.ph{background:var(--color-surface);padding:24px;font-size:15px;line-height:1.8;color:var(--color-neutral-800);white-space:pre-line}
+.cp h3{font-size:21px;margin:0 0 8px}
+.cp p{font-size:14px;line-height:1.7;color:var(--color-neutral-800);margin:0 0 12px;white-space:pre-line}
+.cp .price{font-size:14px;font-weight:700;margin:0;color:var(--color-text)}
+.lead{font-size:14px;color:var(--color-neutral-800);max-width:52ch;margin:0 0 32px;white-space:pre-line}
+.on{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;padding:2px 8px;background:var(--color-accent-2-200);color:var(--color-accent-2-800)}
+.foot-note{font-size:13px;color:var(--color-neutral-700);margin:32px 0 0}
+.step{display:grid;grid-template-columns:minmax(0,60px) minmax(0,1fr) minmax(0,1.2fr);gap:16px clamp(20px,4vw,56px);align-items:start;padding:clamp(20px,3vw,36px) 0;border-top:2px solid var(--color-divider)}
+.step:last-child{border-bottom:2px solid var(--color-divider)}
+.step .n{font-weight:800;font-size:15px;margin:0}
+.step h3{font-size:20px;margin:0 0 8px}
+.step p{font-size:14px;line-height:1.7;color:var(--color-neutral-800);margin:0;white-space:pre-line}
+.step img{width:100%;aspect-ratio:16/10;object-fit:cover}
+@media(max-width:640px){.step{grid-template-columns:1fr}}
+.story-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(24px,4vw,56px);align-items:start}
+.story-g p{line-height:1.8;margin:0 0 16px;white-space:pre-line}
+.story-g p:first-child{font-size:17px}
+.story-g p+p{font-size:15px;color:var(--color-neutral-800)}
+.story-g img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:clamp(28px,4vw,48px)}
+.gal img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.photos img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.ship h3{font-size:19px;margin:0 0 12px}
+.ship p{font-size:14px;line-height:1.8;color:var(--color-neutral-800);margin:0;white-space:pre-line}
+.contact{background:var(--color-accent-2-600);color:#fff;padding-top:clamp(48px,7vw,104px);padding-bottom:clamp(48px,7vw,104px)}
+.contact h2{font-size:clamp(32px,5vw,64px);line-height:1.1;margin:0 0 clamp(28px,4vw,48px);color:#fff}
+.contact h2 span{display:block}
+.contact .g{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(24px,4vw,48px)}
+.cc{border-top:2px solid #fff;padding-top:16px}
+.cc .k{font-size:14px;font-weight:700;letter-spacing:.14em;margin:0 0 8px}
+.cc .v{font-size:20px;font-weight:800;margin:0 0 8px;white-space:pre-line;overflow-wrap:anywhere}
+.cc a{color:#fff}
+.cc a:hover{color:#fff!important;text-decoration-thickness:2px}
+.sf{padding-top:32px;padding-bottom:32px;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:baseline}
+.sf p{font-size:13px;margin:0}
+.sf .muted{color:var(--color-neutral-700)}
+.sf a{font-size:12px;color:var(--color-neutral-700)}
+.draftbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:var(--color-neutral-900);color:#fff;padding:10px 16px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow-lg);max-width:calc(100vw - 24px)}
+.draftbar a{color:var(--color-sun)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:80;background:var(--color-neutral-900);color:#fff;padding:12px 18px;font-size:14px;max-width:min(92vw,560px);transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#8a1f0a}
+
+/* ---------- admin ---------- */
+#admin{min-height:100vh;background:var(--color-neutral-100)}
+.ad-top{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px clamp(16px,3vw,32px);background:var(--color-bg);border-bottom:2px solid var(--color-divider)}
+.ad-l,.ad-r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ad-ttl{font-weight:800;font-size:18px}
+.ad-status{font-size:13px;padding:3px 10px;background:var(--color-accent-2-200);color:var(--color-accent-2-800)}
+.ad-status.dirty{background:var(--color-accent-200);color:var(--color-accent-900)}
+.ad-body{display:grid;grid-template-columns:190px minmax(0,1fr);max-width:1240px;margin:0 auto}
+.ad-nav{padding:20px 12px;position:sticky;top:64px;align-self:start;display:flex;flex-direction:column;gap:2px}
+.ad-nav button{text-align:left;background:none;border:0;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--color-text)}
+.ad-nav button:hover{background:var(--color-neutral-200)}
+.ad-nav button[aria-current="true"]{background:var(--color-accent);font-weight:700}
+.ad-main{padding:24px clamp(16px,3vw,40px) 96px;min-width:0}
+.ad-main h1{font-size:26px;margin:0 0 6px}
+.ad-sub{color:var(--color-neutral-700);margin:0 0 20px;font-size:14px;max-width:70ch}
+@media(max-width:760px){.ad-body{grid-template-columns:1fr}.ad-nav{position:static;flex-direction:row;overflow-x:auto;padding:8px 12px}.ad-nav button{white-space:nowrap}}
+.card{background:var(--color-bg);border:1px solid var(--color-divider);padding:20px;margin-bottom:20px}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}
+.field{margin-bottom:14px;min-width:0}
+.field>label{display:block;font-size:13px;margin-bottom:5px;color:var(--color-neutral-800);font-weight:600}
+.hint{font-size:12px;color:var(--color-neutral-700);margin:5px 0 0}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer;margin-bottom:14px}
+.check input{width:18px;height:18px;accent-color:var(--color-accent-700)}
+.imgf{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.imgf .pv{width:112px;height:112px;object-fit:cover;background:var(--color-surface);border:1px solid var(--color-divider);display:grid;place-items:center;font-size:12px;color:var(--color-neutral-700);text-align:center;overflow:hidden}
+.imgf .pv img{width:100%;height:100%;object-fit:cover}
+.imgf .bt{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+details.item{background:var(--color-bg);border:1px solid var(--color-divider)}
+details.item>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;cursor:pointer;list-style:none}
+details.item>summary::-webkit-details-marker{display:none}
+details.item>summary::before{content:"▸";margin-right:8px;color:var(--color-neutral-700)}
+details.item[open]>summary::before{content:"▾"}
+details.item[open]>summary{border-bottom:1px solid var(--color-divider);background:var(--color-neutral-100)}
+.sum{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum small{font-weight:400;color:var(--color-neutral-700);margin-left:8px}
+.acts{display:flex;gap:6px}
+.item-b{padding:16px 14px 4px}
+.todo{display:flex;flex-direction:column;gap:6px}
+.todo button{text-align:left;background:var(--color-accent-100);border:1px solid var(--color-accent-200);padding:9px 12px;font:inherit;font-size:14px;cursor:pointer}
+.todo button:hover{background:var(--color-accent-200)}
+.ok{color:var(--color-accent-2-800);font-weight:600}
+.steps{margin:0;padding-left:20px;font-size:14px;line-height:1.9}
+.libg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.libg button{padding:0;border:2px solid transparent;background:none;cursor:pointer}
+.libg button:hover,.libg button:focus-visible{border-color:var(--color-accent-700)}
+.libg img{width:100%;aspect-ratio:1/1;object-fit:cover}
+
+.cat{font-size:22px;margin:40px 0 16px;padding-bottom:8px;border-bottom:2px solid var(--color-divider)}
+.wrap>div:first-of-type .cat{margin-top:0}
+.cp .spec{font-weight:600;color:var(--color-neutral-700);margin:0 0 8px}
+
+.cl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--color-divider)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--color-divider);background:#fff}
+.qty button{width:34px;height:34px;border:0;background:none;cursor:pointer;font-size:18px;font-family:inherit}
+.qty button:hover{background:var(--color-neutral-200)}
+.qty span{min-width:30px;text-align:center;font-weight:700}
+.dialog .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.snav .btn-sm{padding:6px 12px}
+</style>
 </head>
 <body>
-<x-dc>
-<helmet>
-<meta charset="utf-8" />
-<title>開喜商行 × 九田園農莊｜苗栗大湖水梨</title>
-<link rel="stylesheet" href="_ds/modernist-6ada81c3-14bf-4dde-ad33-df4f0a9aade1/styles.css" />
-<script src="_ds/modernist-6ada81c3-14bf-4dde-ad33-df4f0a9aade1/_ds_bundle.js"></script>
-<link rel="stylesheet" href="theme-sunny.css" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" />
-<style>
-  body { margin: 0; text-wrap: pretty; font-family: "Archivo", "Noto Sans TC", system-ui, sans-serif; }
-  h1, h2, h3, h4, h5, h6 { font-family: "Archivo", "Noto Sans TC", system-ui, sans-serif; }
-  html { scroll-behavior: smooth; }
-  a { color: var(--color-accent-700); }
-  a:hover { color: var(--color-accent); }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-</style>
-</helmet>
+<div id="site"></div>
+<div id="admin" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script id="site-data" type="application/json">{"brand": {"name": "開喜商行", "sub": "九田園農莊"}, "announcement": {"show": false, "text": ""}, "hero": {"tags": ["苗栗大湖", "產地自種自銷", "當日採收出貨"], "title1": "高接梨，", "title2": "從這棵樹到你家。", "intro": "開喜商行是九田園農莊的出貨門面。果園在苗栗縣大湖鄉，套袋、疏果、測糖、分級、裝箱都在同一座園子裡做完，當日採收、當日出貨。", "image": "assets/hero-orchard.jpg", "imageAlt": "九田園農莊果園裡結實的高接梨"}, "stats": [{"value": "6–11月", "label": "水梨產季"}, {"value": "5 種", "label": "水梨品種"}, {"value": "雙層", "label": "黃金袋牛皮套袋"}, {"value": "逐批", "label": "糖度計測甜度"}], "products": [{"name": "寶島甘露梨", "desc": "果粒大、肉質細，蜜味明顯，是禮盒的主力品項。", "season": "7–8月", "tag": "accent", "image": "assets/pear-fat.jpg", "noImageText": "", "visible": true}, {"name": "日本青龍梨", "desc": "皮薄、口感清脆，汁水足，吃起來俐落。", "season": "7–8月", "tag": "accent", "image": "assets/pear-pair-sun.jpg", "noImageText": "", "visible": true}, {"name": "豐水梨", "desc": "甜度高、汁多，產季最早，開季的第一批梨。", "season": "6–7月", "tag": "accent", "image": "assets/pear-pair-close.jpg", "noImageText": "", "visible": true}, {"name": "新興梨", "desc": "口感脆實、耐放，適合一次多買、慢慢吃。", "season": "9–10月", "tag": "accent", "image": "assets/tree-bags.jpg", "noImageText": "", "visible": true}, {"name": "秋水梨", "desc": "產季尾聲的梨，風味濃，熟度掌握得剛好才採。", "season": "10–11月", "tag": "accent", "image": "assets/harvest-hands.jpg", "noImageText": "", "visible": true}, {"name": "季節農產", "desc": "甜柿、椪柑、桶柑、草莓。數量依當年收成，開賣前公告。", "season": "10–4月", "tag": "neutral", "image": "", "noImageText": "大湖的其他季節\n也有東西可以出", "visible": true}], "calendar": {"note": "實際採收依當年氣候前後調整，開賣前會先通知。", "rows": [{"month": "6–7月", "items": "豐水梨", "note": "開季第一批", "active": false}, {"month": "7–8月", "items": "寶島甘露梨、日本青龍梨", "note": "禮盒主力", "active": false}, {"month": "9–10月", "items": "新興梨", "note": "耐放，適合多買", "active": false}, {"month": "10–11月", "items": "秋水梨、甜柿", "note": "產季尾聲", "active": false}, {"month": "12–1月", "items": "椪柑、桶柑", "note": "數量依收成", "active": false}, {"month": "12–4月", "items": "草莓", "note": "大湖季節品項", "active": false}]}, "shopShowPrices": false, "shopFootnote": "＊商品規格與價格待商行確認後補上。", "shop": [{"name": "經典禮盒", "desc": "6 顆裝，可選寶島甘露梨或日本青龍梨，逐顆套網、提把紙盒。", "price": "", "image": "assets/giftbox-classic.jpg", "category": "禮盒", "spec": "6 顆裝", "status": "available", "visible": true}, {"name": "寶島甘露梨禮盒", "desc": "2 顆裝經典款，探病、伴手、小份量送禮都合適。", "price": "", "image": "assets/giftbox-2.jpg", "category": "禮盒", "spec": "2 顆裝", "status": "available", "visible": true}, {"name": "家庭號箱裝", "desc": "自家吃的規格，不走禮盒包裝，同一批梨、同一套分級。", "price": "", "image": "assets/pear-pair-close.jpg", "category": "整箱", "spec": "", "status": "available", "visible": true}], "steps": [{"title": "疏果與剪枝", "desc": "一枝上留幾顆，留下來的才有空間長大。全程人工。", "image": "assets/family-work.jpg"}, {"title": "黃金袋雙層套袋", "desc": "牛皮＋牛皮、一尺二加大袋，一顆一袋手工包起來，果皮才乾淨細緻。", "image": "assets/tree-bags.jpg"}, {"title": "測糖度才採", "desc": "以糖度計逐批量測，甜度到了才剪下來。", "image": "assets/brix.jpg"}, {"title": "當日採收、當日出貨", "desc": "分級、套網、裝箱在園裡完成，不進冷藏庫轉手。", "image": "assets/harvest-hands.jpg"}], "story": {"paragraphs": ["園子裡每棵樹都掛了一塊木牌，蓋著開喜商行的圓印，寫上「福到」、「福多」。梨採下來之前，會先送到徐媽媽手上。", "她是農莊的「超級試吃員」，一甲子的資歷。徐爸爸、園裡的工班、還有從小吃梨長大的黑豆，各有一頂皇冠。", "出貨之外也接產地參訪，園裡自己採、自己包，順便吃一顆。"], "image": "assets/taster-mom.jpg", "imageAlt": "超級試吃員徐媽媽，一甲子的資歷", "gallery": [{"image": "assets/tag-fudao.jpg", "caption": "每棵樹一塊木牌：福到、福多"}, {"image": "assets/tasters-collage.jpg", "caption": "超級試吃員，全員到齊"}, {"image": "assets/dog-heidou.jpg", "caption": "黑豆，從小吃到大"}, {"image": "assets/group-visit.jpg", "caption": "產地參訪，自己採自己包"}]}, "photos": [{"image": "assets/farmer-branch.jpg", "alt": "果農在樹下扶著結果的枝條"}, {"image": "assets/pear-pair-sun.jpg", "alt": "逆光下的兩顆水梨"}, {"image": "assets/tree-bags.jpg", "alt": "整棵樹掛滿黃金袋"}, {"image": "assets/family-work.jpg", "alt": "一家人在園裡工作"}, {"image": "assets/pear-fat.jpg", "alt": "枝上的胖胖梨"}, {"image": "assets/harvest-hands.jpg", "alt": "採收時剪下套袋的梨"}, {"image": "assets/hero-orchard.jpg", "alt": "棚架下成串的水梨"}, {"image": "assets/tag-fudao.jpg", "alt": "手拿福到木牌"}], "shipping": [{"title": "訂購方式", "body": "以 LINE 或電話下單。告知品項、規格、數量、收件資訊與希望到貨日，我們回覆可出貨的日期。"}, {"title": "出貨與運費", "body": "產季期間採收後隔日出貨，宅配約 1–2 日到貨。宅配方式與運費待商行確認後補上。"}, {"title": "付款", "body": "付款方式（匯款、貨到付款等）待商行確認後補上。"}, {"title": "收到後", "body": "拆箱請先檢查果況，若有碰傷請拍照告知，當批處理。梨建議冷藏保存，趁脆吃。"}], "contact": {"phone": "", "line": "", "address": "苗栗縣大湖鄉", "mapQuery": "九田園農莊 苗栗縣大湖鄉", "hours": ""}, "footer": {"left": "開喜商行 ｜ 九田園農莊 ｜ 苗栗大湖", "right": "照片為果園實拍"}}</script>
+<script id="app-code">(function () {
+'use strict';
+var KEY = 'kaixi-site-draft-v1';
+var HEAD_STATIC = "<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap\">";
+var $ = function (id) { return document.getElementById(id); };
+var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+var hashStr = function (s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var IMG_RE = /^(assets\/[\w.\-]+|\/_blob\/[^\s"'<>]+|data:image\/[\w+.\-]+;base64,[A-Za-z0-9+\/=]+)$/;
+var safeImg = function (u) { return typeof u === 'string' && IMG_RE.test(u) ? u : ''; };
+var cl = function () { return window.claude; };
 
-<div style="background: var(--color-bg); color: var(--color-text); min-height: 100vh">
-
-  <header style="position: sticky; top: 0; z-index: 20; background: var(--color-bg); border-bottom: 2px solid var(--color-divider); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) clamp(20px, 5vw, 72px)">
-    <div style="display: flex; align-items: baseline; gap: var(--space-3); min-width: 0">
-      <span style="font-weight: 800; font-size: 19px; letter-spacing: 0.02em; white-space: nowrap">開喜商行</span>
-      <span style="font-size: 12px; letter-spacing: 0.12em; color: var(--color-neutral-700); white-space: nowrap">九田園農莊</span>
-    </div>
-    <nav style="display: flex; align-items: center; gap: clamp(10px, 2vw, 26px); flex-wrap: wrap; justify-content: flex-end">
-      <a href="#varieties" style="font-size: 13px; text-decoration: none; color: var(--color-text); white-space: nowrap">品種</a>
-      <a href="#calendar" style="font-size: 13px; text-decoration: none; color: var(--color-text); white-space: nowrap">產季</a>
-      <a href="#gifts" style="font-size: 13px; text-decoration: none; color: var(--color-text); white-space: nowrap">禮盒</a>
-      <a href="#grow" style="font-size: 13px; text-decoration: none; color: var(--color-text); white-space: nowrap">栽培</a>
-      <a href="#story" style="font-size: 13px; text-decoration: none; color: var(--color-text); white-space: nowrap">果園</a>
-      <a href="#contact" class="btn btn-primary" style="text-decoration: none">訂購洽詢</a>
-    </nav>
-  </header>
-
-  <section data-screen-label="首頁形象" style="padding: clamp(40px, 7vw, 96px) clamp(20px, 5vw, 72px) 0">
-    <div style="max-width: 1200px; margin: 0 auto">
-      <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4)">
-        <span class="tag tag-accent">苗栗大湖</span>
-        <span class="tag tag-accent-2">產地自種自銷</span>
-        <span class="tag tag-accent-2">當日採收出貨</span>
-      </div>
-      <h1 style="font-size: clamp(40px, 6.4vw, 86px); line-height: 1.08; letter-spacing: -0.01em; margin: 0">
-        <span style="display: block">高接梨，</span>
-        <span style="display: block">從這棵樹到你家。</span>
-      </h1>
-      <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-top: clamp(24px, 4vw, 44px)">
-        <p style="font-size: 17px; line-height: 1.7; max-width: 54ch; margin: 0">開喜商行是九田園農莊的出貨門面。果園在苗栗縣大湖鄉，套袋、疏果、測糖、分級、裝箱都在同一座園子裡做完，當日採收、當日出貨。</p>
-        <div style="display: flex; gap: var(--space-3); flex-wrap: wrap">
-          <a href="#contact" class="btn btn-primary" style="text-decoration: none">LINE 訂購</a>
-          <a href="#contact" class="btn btn-secondary" style="text-decoration: none">電話訂購</a>
-          <a href="#calendar" class="btn btn-ghost" style="text-decoration: none">看今年產季</a>
-        </div>
-      </div>
-      <figure class="grayscale" style="margin-top: clamp(28px, 5vw, 56px)">
-        <img src="assets/hero-orchard.jpg" alt="九田園農莊果園裡結實的高接梨" style="width: 100%; height: clamp(260px, 48vw, 560px); object-fit: cover" />
-      </figure>
-    </div>
-  </section>
-
-  <section style="padding: clamp(32px, 5vw, 64px) clamp(20px, 5vw, 72px)">
-    <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-8) var(--space-6)">
-      <div>
-        <p style="font-size: clamp(30px, 3.4vw, 46px); font-weight: 800; line-height: 1.1; color: var(--color-accent-600); margin: 0">6–11月</p>
-        <p style="font-size: 13px; letter-spacing: 0.1em; color: var(--color-neutral-800); margin: var(--space-3) 0 0">水梨產季</p>
-      </div>
-      <div>
-        <p style="font-size: clamp(30px, 3.4vw, 46px); font-weight: 800; line-height: 1.1; color: var(--color-accent-600); margin: 0">5 種</p>
-        <p style="font-size: 13px; letter-spacing: 0.1em; color: var(--color-neutral-800); margin: var(--space-3) 0 0">水梨品種</p>
-      </div>
-      <div>
-        <p style="font-size: clamp(30px, 3.4vw, 46px); font-weight: 800; line-height: 1.1; color: var(--color-accent-600); margin: 0">雙層</p>
-        <p style="font-size: 13px; letter-spacing: 0.1em; color: var(--color-neutral-800); margin: var(--space-3) 0 0">黃金袋牛皮套袋</p>
-      </div>
-      <div>
-        <p style="font-size: clamp(30px, 3.4vw, 46px); font-weight: 800; line-height: 1.1; color: var(--color-accent-600); margin: 0">逐批</p>
-        <p style="font-size: 13px; letter-spacing: 0.1em; color: var(--color-neutral-800); margin: var(--space-3) 0 0">糖度計測甜度</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="varieties" data-screen-label="水梨品種" style="border-top: 2px solid var(--color-divider); padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 72px)">
-    <div style="max-width: 1200px; margin: 0 auto">
-      <span style="display: block; font-size: 13px; letter-spacing: 0.14em; color: var(--color-accent-700); margin-bottom: var(--space-3)">01 — 品種</span>
-      <h2 style="font-size: clamp(28px, 3.6vw, 44px); margin: 0 0 var(--space-8)">園子裡種的梨</h2>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(20px, 3vw, 40px)">
-        <article style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <figure style="margin: 0 0 var(--space-4)">
-            <img src="assets/pear-fat.jpg" alt="寶島甘露梨" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover" />
-          </figure>
-          <h3 style="font-size: 21px; margin: 0 0 var(--space-2)">寶島甘露梨</h3>
-          <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0 0 var(--space-3)">果粒大、肉質細，蜜味明顯，是禮盒的主力品項。</p>
-          <span class="tag tag-accent">7–8月</span>
-        </article>
-
-        <article style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <figure style="margin: 0 0 var(--space-4)">
-            <img src="assets/pear-pair-sun.jpg" alt="日本青龍梨" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover" />
-          </figure>
-          <h3 style="font-size: 21px; margin: 0 0 var(--space-2)">日本青龍梨</h3>
-          <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0 0 var(--space-3)">皮薄、口感清脆，汁水足，吃起來俐落。</p>
-          <span class="tag tag-accent">7–8月</span>
-        </article>
-
-        <article style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <figure style="margin: 0 0 var(--space-4)">
-            <img src="assets/pear-pair-close.jpg" alt="豐水梨" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover" />
-          </figure>
-          <h3 style="font-size: 21px; margin: 0 0 var(--space-2)">豐水梨</h3>
-          <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0 0 var(--space-3)">甜度高、汁多，產季最早，開季的第一批梨。</p>
-          <span class="tag tag-accent">6–7月</span>
-        </article>
-
-        <article style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <figure style="margin: 0 0 var(--space-4)">
-            <img src="assets/tree-bags.jpg" alt="新興梨" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover" />
-          </figure>
-          <h3 style="font-size: 21px; margin: 0 0 var(--space-2)">新興梨</h3>
-          <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0 0 var(--space-3)">口感脆實、耐放，適合一次多買、慢慢吃。</p>
-          <span class="tag tag-accent">9–10月</span>
-        </article>
-
-        <article style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <figure style="margin: 0 0 var(--space-4)">
-            <img src="assets/harvest-hands.jpg" alt="秋水梨" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover" />
-          </figure>
-          <h3 style="font-size: 21px; margin: 0 0 var(--space-2)">秋水梨</h3>
-          <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0 0 var(--space-3)">產季尾聲的梨，風味濃，熟度掌握得剛好才採。</p>
-          <span class="tag tag-accent">10–11月</span>
-        </article>
-
-        <article style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <figure style="margin: 0 0 var(--space-4); background: var(--color-surface); aspect-ratio: 4 / 3; display: grid; place-items: start; padding: var(--space-6)">
-            <p style="font-size: 15px; line-height: 1.8; color: var(--color-neutral-800); margin: 0">大湖的其他季節<br />也有東西可以出</p>
-          </figure>
-          <h3 style="font-size: 21px; margin: 0 0 var(--space-2)">季節農產</h3>
-          <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0 0 var(--space-3)">甜柿、椪柑、桶柑、草莓。數量依當年收成，開賣前公告。</p>
-          <span class="tag tag-neutral">10–4月</span>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section id="calendar" data-screen-label="產季月曆" style="border-top: 2px solid var(--color-divider); padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 72px)">
-    <div style="max-width: 1200px; margin: 0 auto">
-      <span style="display: block; font-size: 13px; letter-spacing: 0.14em; color: var(--color-accent-700); margin-bottom: var(--space-3)">02 — 產季</span>
-      <h2 style="font-size: clamp(28px, 3.6vw, 44px); margin: 0 0 var(--space-4)">一年的出貨月曆</h2>
-      <p style="font-size: 14px; color: var(--color-neutral-800); max-width: 52ch; margin: 0 0 var(--space-8)">實際採收依當年氣候前後調整，開賣前會先通知。</p>
-
-      <div style="overflow-x: auto">
-        <table class="table" style="min-width: 560px; width: 100%">
-          <thead>
-            <tr>
-              <th style="text-align: left">月份</th>
-              <th style="text-align: left">品項</th>
-              <th style="text-align: left">狀態</th>
-            </tr>
-          </thead>
-          <tbody>
-            <sc-for list="{{ months }}" as="row" hint-placeholder-count="6">
-              <tr>
-                <td style="font-weight: 700; white-space: nowrap">{{ row.month }}</td>
-                <td>{{ row.items }}</td>
-                <td style="color: var(--color-neutral-800)">{{ row.note }}</td>
-              </tr>
-            </sc-for>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="gifts" data-screen-label="禮盒與價格" style="border-top: 2px solid var(--color-divider); padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 72px)">
-    <div style="max-width: 1200px; margin: 0 auto">
-      <span style="display: block; font-size: 13px; letter-spacing: 0.14em; color: var(--color-accent-700); margin-bottom: var(--space-3)">03 — 禮盒</span>
-      <h2 style="font-size: clamp(28px, 3.6vw, 44px); margin: 0 0 var(--space-8)">送禮的規格</h2>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(20px, 3vw, 40px)">
-        <article style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <figure style="margin: 0 0 var(--space-4)">
-            <img src="assets/giftbox-classic.jpg" alt="經典禮盒，寶島甘露梨與日本青龍梨" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-          </figure>
-          <h3 style="font-size: 22px; margin: 0 0 var(--space-2)">經典禮盒</h3>
-          <p style="font-size: 15px; line-height: 1.7; color: var(--color-neutral-800); margin: 0 0 var(--space-3)">6 顆裝，可選寶島甘露梨或日本青龍梨，逐顆套網、提把紙盒。</p>
-          <p style="font-size: 14px; font-weight: 700; margin: 0">{{ priceLabel }}</p>
-        </article>
-
-        <article style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <figure style="margin: 0 0 var(--space-4)">
-            <img src="assets/giftbox-2.jpg" alt="寶島甘露梨禮盒 2 顆裝" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-          </figure>
-          <h3 style="font-size: 22px; margin: 0 0 var(--space-2)">寶島甘露梨禮盒</h3>
-          <p style="font-size: 15px; line-height: 1.7; color: var(--color-neutral-800); margin: 0 0 var(--space-3)">2 顆裝經典款，探病、伴手、小份量送禮都合適。</p>
-          <p style="font-size: 14px; font-weight: 700; margin: 0">{{ priceLabel }}</p>
-        </article>
-
-        <article style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <figure class="grayscale" style="margin: 0 0 var(--space-4)">
-            <img src="assets/pear-pair-close.jpg" alt="自家吃的家庭號箱裝" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-          </figure>
-          <h3 style="font-size: 22px; margin: 0 0 var(--space-2)">家庭號箱裝</h3>
-          <p style="font-size: 15px; line-height: 1.7; color: var(--color-neutral-800); margin: 0 0 var(--space-3)">自家吃的規格，不走禮盒包裝，同一批梨、同一套分級。</p>
-          <p style="font-size: 14px; font-weight: 700; margin: 0">{{ priceLabel }}</p>
-        </article>
-      </div>
-
-      <p style="font-size: 13px; color: var(--color-neutral-700); margin: var(--space-8) 0 0">＊禮盒規格與價格待商行確認後補上。</p>
-    </div>
-  </section>
-
-  <section id="grow" data-screen-label="栽培過程" style="border-top: 2px solid var(--color-divider); padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 72px)">
-    <div style="max-width: 1200px; margin: 0 auto">
-      <span style="display: block; font-size: 13px; letter-spacing: 0.14em; color: var(--color-accent-700); margin-bottom: var(--space-3)">04 — 栽培</span>
-      <h2 style="font-size: clamp(28px, 3.6vw, 44px); margin: 0 0 var(--space-8)">一顆梨經過的手</h2>
-
-      <div style="display: grid; gap: 0">
-        <div style="display: grid; grid-template-columns: minmax(0, 60px) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-4) clamp(20px, 4vw, 56px); align-items: start; padding: clamp(20px, 3vw, 36px) 0; border-top: 2px solid var(--color-divider)">
-          <p style="font-weight: 800; font-size: 15px; margin: 0">01</p>
-          <div>
-            <h3 style="font-size: 20px; margin: 0 0 var(--space-2)">疏果與剪枝</h3>
-            <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0">一枝上留幾顆，留下來的才有空間長大。全程人工。</p>
-          </div>
-          <figure class="grayscale" style="margin: 0">
-            <img src="assets/family-work.jpg" alt="果園中疏果與剪枝" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover" />
-          </figure>
-        </div>
-
-        <div style="display: grid; grid-template-columns: minmax(0, 60px) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-4) clamp(20px, 4vw, 56px); align-items: start; padding: clamp(20px, 3vw, 36px) 0; border-top: 2px solid var(--color-divider)">
-          <p style="font-weight: 800; font-size: 15px; margin: 0">02</p>
-          <div>
-            <h3 style="font-size: 20px; margin: 0 0 var(--space-2)">黃金袋雙層套袋</h3>
-            <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0">牛皮＋牛皮、一尺二加大袋，一顆一袋手工包起來，果皮才乾淨細緻。</p>
-          </div>
-          <figure class="grayscale" style="margin: 0">
-            <img src="assets/tree-bags.jpg" alt="樹上掛著黃金袋，牛皮加牛皮一尺二加大" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover" />
-          </figure>
-        </div>
-
-        <div style="display: grid; grid-template-columns: minmax(0, 60px) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-4) clamp(20px, 4vw, 56px); align-items: start; padding: clamp(20px, 3vw, 36px) 0; border-top: 2px solid var(--color-divider)">
-          <p style="font-weight: 800; font-size: 15px; margin: 0">03</p>
-          <div>
-            <h3 style="font-size: 20px; margin: 0 0 var(--space-2)">測糖度才採</h3>
-            <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0">以糖度計逐批量測，甜度到了才剪下來。</p>
-          </div>
-          <figure class="grayscale" style="margin: 0">
-            <img src="assets/brix.jpg" alt="糖度計上的 Brix 讀數" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover" />
-          </figure>
-        </div>
-
-        <div style="display: grid; grid-template-columns: minmax(0, 60px) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-4) clamp(20px, 4vw, 56px); align-items: start; padding: clamp(20px, 3vw, 36px) 0; border-top: 2px solid var(--color-divider); border-bottom: 2px solid var(--color-divider)">
-          <p style="font-weight: 800; font-size: 15px; margin: 0">04</p>
-          <div>
-            <h3 style="font-size: 20px; margin: 0 0 var(--space-2)">當日採收、當日出貨</h3>
-            <p style="font-size: 14px; line-height: 1.7; color: var(--color-neutral-800); margin: 0">分級、套網、裝箱在園裡完成，不進冷藏庫轉手。</p>
-          </div>
-          <figure class="grayscale" style="margin: 0">
-            <img src="assets/harvest-hands.jpg" alt="果農採收水梨" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover" />
-          </figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="story" data-screen-label="果園故事" style="border-top: 2px solid var(--color-divider); padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 72px)">
-    <div style="max-width: 1200px; margin: 0 auto">
-      <span style="display: block; font-size: 13px; letter-spacing: 0.14em; color: var(--color-accent-700); margin-bottom: var(--space-3)">05 — 果園</span>
-      <h2 style="font-size: clamp(28px, 3.6vw, 44px); margin: 0 0 var(--space-6)">顧這片園子的人</h2>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(24px, 4vw, 56px); align-items: start">
-        <div>
-          <p style="font-size: 17px; line-height: 1.8; margin: 0 0 var(--space-4)">園子裡每棵樹都掛了一塊木牌，蓋著開喜商行的圓印，寫上「福到」、「福多」。梨採下來之前，會先送到徐媽媽手上。</p>
-          <p style="font-size: 15px; line-height: 1.8; color: var(--color-neutral-800); margin: 0 0 var(--space-4)">她是農莊的「超級試吃員」，一甲子的資歷。徐爸爸、園裡的工班、還有從小吃梨長大的黑豆，各有一頂皇冠。</p>
-          <p style="font-size: 15px; line-height: 1.8; color: var(--color-neutral-800); margin: 0">出貨之外也接產地參訪，園裡自己採、自己包，順便吃一顆。</p>
-        </div>
-        <figure class="grayscale" style="margin: 0">
-          <img src="assets/taster-mom.jpg" alt="超級試吃員徐媽媽，一甲子的資歷" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top" />
-        </figure>
-      </div>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-4); margin-top: clamp(28px, 4vw, 48px)">
-        <figure class="grayscale" style="margin: 0">
-          <img src="assets/tag-fudao.jpg" alt="掛在梨樹上的開喜商行木牌，寫著福到" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover" />
-          <figcaption>每棵樹一塊木牌：福到、福多</figcaption>
-        </figure>
-        <figure class="grayscale" style="margin: 0">
-          <img src="assets/tasters-collage.jpg" alt="園裡的超級試吃員們" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover" />
-          <figcaption>超級試吃員，全員到齊</figcaption>
-        </figure>
-        <figure class="grayscale" style="margin: 0">
-          <img src="assets/dog-heidou.jpg" alt="農莊的狗黑豆，從小吃梨到大" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover" />
-          <figcaption>黑豆，從小吃到大</figcaption>
-        </figure>
-        <figure class="grayscale" style="margin: 0">
-          <img src="assets/group-visit.jpg" alt="產地參訪的來客在果園小徑合照" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover" />
-          <figcaption>產地參訪，自己採自己包</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="photos" data-screen-label="照片集" style="border-top: 2px solid var(--color-divider); padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 72px)">
-    <div style="max-width: 1200px; margin: 0 auto">
-      <span style="display: block; font-size: 13px; letter-spacing: 0.14em; color: var(--color-accent-700); margin-bottom: var(--space-3)">06 — 照片</span>
-      <h2 style="font-size: clamp(28px, 3.6vw, 44px); margin: 0 0 var(--space-8)">園子的樣子</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-4)">
-        <img src="assets/farmer-branch.jpg" alt="果農在樹下扶著結果的枝條" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-        <img src="assets/pear-pair-sun.jpg" alt="逆光下的兩顆水梨" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-        <img src="assets/tree-bags.jpg" alt="整棵樹掛滿黃金袋" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-        <img src="assets/family-work.jpg" alt="一家人在園裡工作" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-        <img src="assets/pear-fat.jpg" alt="枝上的胖胖梨" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-        <img src="assets/harvest-hands.jpg" alt="採收時剪下套袋的梨" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-        <img src="assets/hero-orchard.jpg" alt="棚架下成串的水梨" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-        <img src="assets/tag-fudao.jpg" alt="手拿福到木牌" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover" />
-      </div>
-    </div>
-  </section>
-
-  <section id="shipping" data-screen-label="宅配與付款" style="border-top: 2px solid var(--color-divider); padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 72px)">
-    <div style="max-width: 1200px; margin: 0 auto">
-      <span style="display: block; font-size: 13px; letter-spacing: 0.14em; color: var(--color-accent-700); margin-bottom: var(--space-3)">07 — 宅配</span>
-      <h2 style="font-size: clamp(28px, 3.6vw, 44px); margin: 0 0 var(--space-8)">怎麼訂、怎麼寄</h2>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(20px, 3vw, 40px)">
-        <div style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <h3 style="font-size: 19px; margin: 0 0 var(--space-3)">訂購方式</h3>
-          <p style="font-size: 14px; line-height: 1.8; color: var(--color-neutral-800); margin: 0">以 LINE 或電話下單。告知品項、規格、數量、收件資訊與希望到貨日，我們回覆可出貨的日期。</p>
-        </div>
-        <div style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <h3 style="font-size: 19px; margin: 0 0 var(--space-3)">出貨與運費</h3>
-          <p style="font-size: 14px; line-height: 1.8; color: var(--color-neutral-800); margin: 0">產季期間採收後隔日出貨，宅配約 1–2 日到貨。宅配方式與運費待商行確認後補上。</p>
-        </div>
-        <div style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <h3 style="font-size: 19px; margin: 0 0 var(--space-3)">付款</h3>
-          <p style="font-size: 14px; line-height: 1.8; color: var(--color-neutral-800); margin: 0">付款方式（匯款、貨到付款等）待商行確認後補上。</p>
-        </div>
-        <div style="border-top: 2px solid var(--color-divider); padding-top: var(--space-4)">
-          <h3 style="font-size: 19px; margin: 0 0 var(--space-3)">收到後</h3>
-          <p style="font-size: 14px; line-height: 1.8; color: var(--color-neutral-800); margin: 0">拆箱請先檢查果況，若有碰傷請拍照告知，當批處理。梨建議冷藏保存，趁脆吃。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact" data-screen-label="聯絡與地圖" style="background: var(--color-accent-2-600); color: var(--color-bg); padding: clamp(48px, 7vw, 104px) clamp(20px, 5vw, 72px)">
-    <div style="max-width: 1200px; margin: 0 auto">
-      <h2 style="font-size: clamp(32px, 5vw, 64px); line-height: 1.1; margin: 0 0 clamp(28px, 4vw, 48px); color: var(--color-bg)">
-        <span style="display: block">要梨的時候，</span>
-        <span style="display: block">直接跟我們說。</span>
-      </h2>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: clamp(24px, 4vw, 48px)">
-        <div style="border-top: 2px solid var(--color-bg); padding-top: var(--space-4)">
-          <p style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; margin: 0 0 var(--space-2)">電話</p>
-          <p style="font-size: 20px; font-weight: 800; margin: 0">待補</p>
-        </div>
-        <div style="border-top: 2px solid var(--color-bg); padding-top: var(--space-4)">
-          <p style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; margin: 0 0 var(--space-2)">LINE</p>
-          <p style="font-size: 20px; font-weight: 800; margin: 0">待補</p>
-        </div>
-        <div style="border-top: 2px solid var(--color-bg); padding-top: var(--space-4)">
-          <p style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; margin: 0 0 var(--space-2)">果園位置</p>
-          <p style="font-size: 20px; font-weight: 800; margin: 0 0 var(--space-2)">苗栗縣大湖鄉</p>
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%B9%9D%E7%94%B0%E5%9C%92%E8%BE%B2%E8%8E%8A+%E8%8B%97%E6%A0%97%E7%B8%A3%E5%A4%A7%E6%B9%96%E9%84%89" target="_blank" rel="noopener" style="font-size: 14px; color: var(--color-bg); text-decoration: underline">在 Google 地圖開啟</a>
-        </div>
-        <div style="border-top: 2px solid var(--color-bg); padding-top: var(--space-4)">
-          <p style="font-size: 14px; font-weight: 700; letter-spacing: 0.14em; margin: 0 0 var(--space-2)">營業時間</p>
-          <p style="font-size: 20px; font-weight: 800; margin: 0">待補</p>
-        </div>
-      </div>
-
-      <p style="font-size: 15px; font-weight: 600; margin: clamp(28px, 4vw, 48px) 0 0">＊電話、LINE、詳細地址與營業時間請提供給我們，會直接填進這一區。</p>
-    </div>
-  </section>
-
-  <footer style="padding: var(--space-8) clamp(20px, 5vw, 72px); display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); justify-content: space-between; align-items: baseline">
-    <p style="font-size: 13px; margin: 0">開喜商行 ｜ 九田園農莊 ｜ 苗栗大湖</p>
-    <p style="font-size: 13px; color: var(--color-neutral-700); margin: 0">照片為果園實拍</p>
-  </footer>
-
-</div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props="{
-  &quot;showPrices&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;內容&quot; },
-  &quot;highlightMonth&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;無&quot;, &quot;6–7月&quot;, &quot;7–8月&quot;, &quot;9–10月&quot;, &quot;10–11月&quot;, &quot;12–1月&quot;, &quot;12–4月&quot;], &quot;default&quot;: &quot;無&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;內容&quot; }
-}">
-class Component extends DCLogic {
-  renderVals() {
-    const showPrices = this.props.showPrices ?? false;
-    const rows = [
-      { month: "6–7月", items: "豐水梨", note: "開季第一批" },
-      { month: "7–8月", items: "寶島甘露梨、日本青龍梨", note: "禮盒主力" },
-      { month: "9–10月", items: "新興梨", note: "耐放，適合多買" },
-      { month: "10–11月", items: "秋水梨、甜柿", note: "產季尾聲" },
-      { month: "12–1月", items: "椪柑、桶柑", note: "數量依收成" },
-      { month: "12–4月", items: "草莓", note: "大湖季節品項" },
-    ];
-    const hi = this.props.highlightMonth ?? "無";
-    return {
-      priceLabel: showPrices ? "價格請見規格表" : "價格請來電或 LINE 洽詢",
-      months: rows.map((r) => ({
-        ...r,
-        note: r.month === hi ? r.note + "（目前出貨中）" : r.note,
-      })),
-    };
+/* ---------- tiny DOM helper ---------- */
+var PROPS = { value: 1, checked: 1, disabled: 1, selected: 1, hidden: 1, open: 1 };
+function el(tag, a) {
+  var n = document.createElement(tag);
+  if (a) for (var k in a) {
+    var v = a[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'style') n.style.cssText = v;
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+    else if (PROPS[k]) n[k] = v;
+    else n.setAttribute(k, v === true ? '' : v);
   }
+  for (var i = 2; i < arguments.length; i++) add(n, arguments[i]);
+  return n;
 }
+function add(n, c) {
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) { c.forEach(function (x) { add(n, x); }); return; }
+  n.append(c.nodeType ? c : document.createTextNode(String(c)));
+}
+
+/* ---------- state ---------- */
+function migrate(d) {
+  if (!d.shop) {
+    d.shop = (d.gifts || []).map(function (g) { return { category: '禮盒', name: g.name, spec: '', price: g.price || '', desc: g.desc, image: g.image, status: 'available', visible: g.visible !== false }; });
+    delete d.gifts;
+  }
+  if (d.gifts_showPrices !== undefined) { d.shopShowPrices = d.gifts_showPrices; delete d.gifts_showPrices; }
+  if (d.giftsFootnote !== undefined) { d.shopFootnote = d.giftsFootnote; delete d.giftsFootnote; }
+  if (d.cartEnabled === undefined) d.cartEnabled = true;
+  if (d.cartNote === undefined) d.cartNote = '這份清單不會自動送出。複製訂單內容後，用 LINE 或電話傳給我們，我們會回覆可出貨日、運費與付款方式。';
+  return d;
+}
+var saved = migrate(JSON.parse($('site-data').textContent));
+var savedJSON = JSON.stringify(saved);
+var BASE = hashStr(savedJSON);
+var draft = loadDraft() || clone(saved);
+var stale = true;
+var tab = 'overview';
+var panelEl = null, navEl = null, statusEl = null, pubBtn = null, discBtn = null;
+var openSet = new WeakSet();
+var uid = 0;
+
+function loadDraft() {
+  try {
+    var r = localStorage.getItem(KEY); if (!r) return null;
+    var o = JSON.parse(r);
+    if (o.base !== BASE) { localStorage.removeItem(KEY); return null; }
+    return migrate(o.data);
+  } catch (e) { return null; }
+}
+function isDirty() { return JSON.stringify(draft) !== savedJSON; }
+var saveT;
+function changed() {
+  stale = true; clearTimeout(saveT);
+  saveT = setTimeout(function () {
+    try { if (isDirty()) localStorage.setItem(KEY, JSON.stringify({ base: BASE, data: draft })); else localStorage.removeItem(KEY); } catch (e) {}
+  }, 400);
+  updateStatus();
+}
+
+/* ---------- toast & modal ---------- */
+var tt;
+function toast(msg, err) {
+  var t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(tt); tt = setTimeout(function () { t.className = 'toast'; }, 5000);
+}
+function modal(title, body, actions, wide) {
+  var opener = document.activeElement;
+  var back = el('div', { class: 'dialog-backdrop' });
+  var dlg = el('div', { class: 'dialog' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    el('div', { class: 'dialog-title' }, title), body, el('div', { class: 'dialog-actions' }, actions || []));
+  back.append(dlg);
+  function close() { document.removeEventListener('keydown', onKey); back.remove(); if (opener && opener.focus) opener.focus(); }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  back.addEventListener('mousedown', function (e) { if (e.target === back) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(back);
+  var f = dlg.querySelector('button'); if (f) f.focus();
+  return close;
+}
+function confirmBox(msg, okLabel) {
+  return new Promise(function (res) {
+    var close;
+    var ok = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () { close(); res(true); } }, okLabel || '確定');
+    var no = el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { close(); res(false); } }, '取消');
+    close = modal('請確認', el('p', { style: 'margin:0' }, msg), [no, ok]);
+  });
+}
+
+/* ---------- build html for republish ---------- */
+function buildHtml(data) {
+  var json = JSON.stringify(data).replace(/</g, '\\u003c');
+  var title = data.brand.name + ' × ' + data.brand.sub + '｜苗栗大湖水梨';
+  return '<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n' + HEAD_STATIC + '\n<title>' + esc(title) + '</title>\n<style id="app-style">' +
+    $('app-style').textContent + '</style>\n</head>\n<body>\n<div id="site"></div>\n<div id="admin" hidden></div>\n<div id="toast" class="toast" role="status" aria-live="polite"></div>\n<script id="site-data" type="application/json">' +
+    json + '<' + '/script>\n<script id="app-code">' + $('app-code').textContent + '<' + '/script>\n</body>\n</html>';
+}
+var publishing = false;
+async function publish() {
+  if (publishing || !isDirty()) return;
+  publishing = true; updateStatus();
+  try {
+    var art = cl() && cl().use ? await cl().use('artifact') : null;
+    if (!art) { toast('目前無法發布：請確認您已被邀請為此頁面的「編輯者」。', true); return; }
+    await art.publish(buildHtml(draft));
+    toast('已發布！網站正在更新…');
+  } catch (e) {
+    var m = String((e && (e.code || e.message)) || e);
+    toast(/not_granted|not_writer/.test(m) ? '您沒有發布權限：只有被邀請為「編輯者」的人可以發布更新。' :
+      /conflict/.test(m) ? '剛剛有人發布了新版本，頁面會重新載入，請再編輯一次。' : '發布失敗：' + m, true);
+  } finally { publishing = false; updateStatus(); }
+}
+
+/* ---------- cart ---------- */
+var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+function priceText(g) { var n = Number(g.amount); return n > 0 ? 'NT$ ' + fmt(n) + (g.unit ? '／' + g.unit : '') : (g.price || ''); }
+function shopKey(g) { return (g.category || '') + '|' + g.name + '|' + (g.spec || ''); }
+function canOrder(g) { return draft.cartEnabled !== false && g.status !== 'soldout' && g.status !== 'soon'; }
+var cart = (function () { try { return JSON.parse(localStorage.getItem('kaixi-cart-v1')) || []; } catch (e) { return []; } })();
+var buyer = { name: '', phone: '', addr: '', date: '', note: '' };
+function saveCart() { try { localStorage.setItem('kaixi-cart-v1', JSON.stringify(cart)); } catch (e) {} updateCartBadge(); }
+function cartLines() {
+  var out = [];
+  cart.forEach(function (c) {
+    var g = visible(draft.shop).filter(function (x) { return shopKey(x) === c.key && canOrder(x); })[0];
+    if (g && c.qty > 0) out.push({ key: c.key, g: g, qty: c.qty, sub: Number(g.amount) > 0 ? Number(g.amount) * c.qty : 0 });
+  });
+  return out;
+}
+function cartCount() { return cartLines().reduce(function (a, l) { return a + l.qty; }, 0); }
+function updateCartBadge() { var b = document.querySelector('.cartcount'); if (b) b.textContent = String(cartCount()); }
+function addToCart(g) {
+  var k = shopKey(g), c = cart.filter(function (x) { return x.key === k; })[0];
+  if (c) c.qty = Math.min(99, c.qty + 1); else cart.push({ key: k, qty: 1 });
+  saveCart(); toast('已加入訂購清單：' + g.name);
+}
+function openCart() {
+  var d = draft, close;
+  var listEl = el('div'), totalEl = el('p', { style: 'font-weight:800;font-size:18px;margin:12px 0 0;text-align:right' });
+  var out = el('textarea', { class: 'input', rows: 9, readonly: true, 'aria-label': '訂單內容', style: 'font-size:13px' });
+  function totals(lines) { return d.shopShowPrices && lines.length && lines.every(function (l) { return l.sub > 0; }) ? lines.reduce(function (a, l) { return a + l.sub; }, 0) : 0; }
+  function orderText() {
+    var lines = cartLines(), tot = totals(lines), showP = d.shopShowPrices;
+    var L = ['【' + d.brand.name + ' 訂購單】', ''];
+    lines.forEach(function (l, i) { L.push((i + 1) + '. ' + l.g.name + (l.g.spec ? '（' + l.g.spec + '）' : '') + ' × ' + l.qty + (showP && l.sub ? '　小計 NT$ ' + fmt(l.sub) : '')); });
+    if (tot) L.push('', '合計 NT$ ' + fmt(tot) + '（不含運費）');
+    L.push('', '姓名：' + (buyer.name || '（未填）'), '電話：' + (buyer.phone || '（未填）'), '收件地址：' + (buyer.addr || '（未填）'), '希望到貨日：' + (buyer.date || '（未填）'));
+    if (buyer.note) L.push('備註：' + buyer.note);
+    return L.join('\n');
+  }
+  function refresh() { out.value = orderText(); }
+  function draw() {
+    listEl.replaceChildren(); var lines = cartLines(), showP = d.shopShowPrices;
+    if (!lines.length) listEl.append(el('p', null, '訂購清單是空的，關閉後到「選購商品」挑選。'));
+    lines.forEach(function (l) {
+      var c = cart.filter(function (x) { return x.key === l.key; })[0];
+      function setQ(q) { if (q < 1 || q > 99) return; c.qty = q; saveCart(); draw(); }
+      listEl.append(el('div', { class: 'cl' },
+        el('div', null, el('strong', null, l.g.name), l.g.spec ? el('div', { class: 'hint', style: 'margin:0' }, l.g.spec) : null, showP && l.sub ? el('div', { class: 'hint', style: 'margin:0' }, 'NT$ ' + fmt(l.sub)) : null),
+        el('div', { class: 'qty' }, el('button', { type: 'button', 'aria-label': '減少數量', onclick: function () { setQ(c.qty - 1); } }, '−'), el('span', { 'aria-live': 'polite' }, String(l.qty)), el('button', { type: 'button', 'aria-label': '增加數量', onclick: function () { setQ(c.qty + 1); } }, '＋')),
+        el('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': '移除 ' + l.g.name, onclick: function () { cart.splice(cart.indexOf(c), 1); saveCart(); draw(); } }, '移除')));
+    });
+    var tot = totals(lines); totalEl.textContent = tot ? '合計 NT$ ' + fmt(tot) + '（不含運費）' : (lines.length ? '價格與運費由商行回覆確認' : '');
+    refresh();
+  }
+  function bf(label, key, ph, area) {
+    var i = el(area ? 'textarea' : 'input', { class: 'input', type: area ? null : 'text', rows: area ? 2 : null, placeholder: ph || '' });
+    i.value = buyer[key]; i.addEventListener('input', function () { buyer[key] = i.value; refresh(); }); return field(label, i);
+  }
+  var lineHref = /^https:\/\//.test(d.contact.line || '') ? d.contact.line : '';
+  var copyBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: function () {
+    if (!cartLines().length) { toast('訂購清單是空的', true); return; }
+    if (!buyer.name.trim() || !buyer.phone.trim()) { toast('請先填寫姓名與電話', true); return; }
+    refresh();
+    var ok = function () { toast('已複製訂單內容，請貼到 LINE 或訊息傳給我們。'); };
+    var fail = function () { out.focus(); out.select(); toast('無法自動複製，請長按／全選下方文字後手動複製。', true); };
+    try { navigator.clipboard.writeText(out.value).then(ok, fail); } catch (e) { fail(); }
+  } }, '複製訂單內容');
+  var how = el('p', { class: 'hint', style: 'margin:8px 0 0' }, d.cartNote || '');
+  var contactLine = el('p', { style: 'margin:8px 0 0;font-size:14px' }, '複製後傳給我們：', d.contact.phone ? '電話 ' + d.contact.phone + '　' : '', d.contact.line ? (lineHref ? el('a', { href: lineHref, target: '_blank', rel: 'noopener' }, '開啟 LINE') : 'LINE ' + d.contact.line) : '');
+  var body = el('div', null, listEl, totalEl, el('div', { style: 'margin-top:16px' }, el('div', { class: 'grid2' }, bf('姓名', 'name'), bf('電話', 'phone')), bf('收件地址', 'addr'), bf('希望到貨日', 'date', '例如 7/20 前'), bf('備註', 'note', '', true)),
+    el('div', { class: 'field' }, el('label', null, '訂單內容（會依上面填的內容更新）'), out), el('div', null, copyBtn), how, contactLine);
+  close = modal('訂購清單', body, [el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { close(); } }, '關閉')], true);
+  draw();
+}
+
+/* ---------- public site ---------- */
+function head(num, label, title) {
+  return [el('span', { class: 'eyebrow' }, num + ' — ' + label), el('h2', { class: 'h2' }, title)];
+}
+function img(src, alt, cls) { var s = safeImg(src); return s ? el('img', { src: s, alt: alt || '', loading: 'lazy', class: cls }) : null; }
+function visible(a) { return (a || []).filter(function (x) { return x.visible !== false; }); }
+
+function renderSite() {
+  var d = draft, root = $('site'); root.replaceChildren(); stale = false;
+  document.title = d.brand.name + ' × ' + d.brand.sub + '｜苗栗大湖水梨';
+  var c = d.contact;
+  var pr = visible(d.products), gf = visible(d.gifts);
+  var S = [];
+  if (d.announcement && d.announcement.show && d.announcement.text) S.push(el('div', { class: 'ann', role: 'status' }, d.announcement.text));
+  S.push(el('header', { class: 'sh px' },
+    el('div', { class: 'brandrow' }, el('span', { class: 'brand' }, d.brand.name), el('span', { class: 'brand-sub' }, d.brand.sub)),
+    el('nav', { class: 'snav', 'aria-label': '主選單' },
+      [['varieties', '品種'], ['calendar', '產季'], ['shop', '商品'], ['grow', '栽培'], ['story', '果園']].map(function (x) { return el('a', { href: '#' + x[0] }, x[1]); }),
+      d.cartEnabled !== false ? el('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: openCart }, '訂購清單（', el('span', { class: 'cartcount' }, String(cartCount())), '）') : null,
+      el('a', { href: '#contact', class: 'btn btn-primary' }, '訂購洽詢'))));
+
+  S.push(el('section', { class: 'hero px' }, el('div', { class: 'wrap' },
+    el('div', { class: 'tags' }, (d.hero.tags || []).map(function (t, i) { return el('span', { class: 'tag ' + (i ? 'tag-accent-2' : 'tag-accent') }, t); })),
+    el('h1', null, el('span', null, d.hero.title1), el('span', null, d.hero.title2)),
+    el('p', { class: 'hero-p' }, d.hero.intro),
+    el('div', { class: 'cta' },
+      el('a', { href: '#contact', class: 'btn btn-primary' }, 'LINE 訂購'),
+      el('a', { href: '#contact', class: 'btn btn-secondary' }, '電話訂購'),
+      el('a', { href: '#calendar', class: 'btn btn-ghost' }, '看今年產季')),
+    el('figure', { class: 'hero-fig' }, img(d.hero.image, d.hero.imageAlt)))));
+
+  S.push(el('section', { class: 'stats px' }, el('div', { class: 'wrap' },
+    (d.stats || []).map(function (s) { return el('div', null, el('p', { class: 'stat-v' }, s.value), el('p', { class: 'stat-l' }, s.label)); }))));
+
+  S.push(el('section', { id: 'varieties', class: 'sec px' }, el('div', { class: 'wrap' }, head('01', '品種', '園子裡種的梨'),
+    el('div', { class: 'g g260' }, pr.map(function (p) {
+      return el('article', { class: 'cp' },
+        img(p.image, p.name) || (p.noImageText ? el('div', { class: 'ph' }, p.noImageText) : null),
+        el('h3', null, p.name), el('p', null, p.desc),
+        p.season ? el('span', { class: 'tag ' + (p.tag === 'neutral' ? 'tag-neutral' : 'tag-accent') }, p.season) : null);
+    })))));
+
+  S.push(el('section', { id: 'calendar', class: 'sec px' }, el('div', { class: 'wrap' }, head('02', '產季', '一年的出貨月曆'),
+    d.calendar.note ? el('p', { class: 'lead' }, d.calendar.note) : null,
+    el('div', { style: 'overflow-x:auto' }, el('table', { class: 'table' },
+      el('thead', null, el('tr', null, el('th', null, '月份'), el('th', null, '品項'), el('th', null, '狀態'))),
+      el('tbody', null, (d.calendar.rows || []).map(function (r) {
+        return el('tr', null, el('td', { style: 'font-weight:700;white-space:nowrap' }, r.month), el('td', null, r.items),
+          el('td', { style: 'color:var(--color-neutral-800)' }, r.note, r.active ? el('span', { class: 'on' }, '目前出貨中') : null));
+      }))))))) ;
+
+  var STATUS = { soldout: '已售完', preorder: '預購中', soon: '即將開賣' };
+  var cats = [], byCat = {};
+  visible(d.shop).forEach(function (g) { var k = (g.category || '').trim() || '其他'; if (!byCat[k]) { byCat[k] = []; cats.push(k); } byCat[k].push(g); });
+  S.push(el('section', { id: 'shop', class: 'sec px' }, el('div', { class: 'wrap' }, head('03', '商品', '選購商品'),
+    cats.map(function (k) {
+      return el('div', null, cats.length > 1 || k !== '其他' ? el('h3', { class: 'cat' }, k) : null,
+        el('div', { class: 'g g300' }, byCat[k].map(function (g) {
+          return el('article', { class: 'cp sq' }, img(g.image, g.name), el('h3', { style: 'font-size:22px' }, g.name),
+            g.spec ? el('p', { class: 'spec' }, g.spec) : null, g.desc ? el('p', null, g.desc) : null,
+            g.status && STATUS[g.status] ? el('p', { style: 'margin:0 0 8px' }, el('span', { class: 'tag ' + (g.status === 'soldout' ? 'tag-neutral' : 'tag-accent-2') }, STATUS[g.status])) : null,
+            el('p', { class: 'price' }, d.shopShowPrices && priceText(g) ? priceText(g) : '價格請來電或 LINE 洽詢'),
+            canOrder(g) ? el('p', { style: 'margin:12px 0 0' }, el('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: function () { addToCart(g); } }, '加入訂購清單')) : null);
+        })));
+    }),
+    !cats.length ? el('p', { class: 'lead' }, '商品準備中，歡迎來電或 LINE 洽詢。') : null,
+    d.shopFootnote ? el('p', { class: 'foot-note' }, d.shopFootnote) : null)));
+
+  S.push(el('section', { id: 'grow', class: 'sec px' }, el('div', { class: 'wrap' }, head('04', '栽培', '一顆梨經過的手'),
+    (d.steps || []).map(function (s, i) {
+      return el('div', { class: 'step' }, el('p', { class: 'n' }, String(i + 1).padStart(2, '0')),
+        el('div', null, el('h3', null, s.title), el('p', null, s.desc)), el('figure', null, img(s.image, s.title)));
+    }))));
+
+  var st = d.story, ps = st.paragraphs || [];
+  S.push(el('section', { id: 'story', class: 'sec px' }, el('div', { class: 'wrap' }, head('05', '果園', '顧這片園子的人'),
+    el('div', { class: 'story-g' }, el('div', null, ps.filter(Boolean).map(function (t) { return el('p', null, t); })), el('figure', null, img(st.image, st.imageAlt))),
+    el('div', { class: 'gal' }, (st.gallery || []).map(function (g) { return el('figure', null, img(g.image, g.caption), g.caption ? el('figcaption', null, g.caption) : null); })))));
+
+  S.push(el('section', { id: 'photos', class: 'sec px' }, el('div', { class: 'wrap' }, head('06', '照片', '園子的樣子'),
+    el('div', { class: 'photos' }, (d.photos || []).map(function (p) { return img(p.image, p.alt); })))));
+
+  S.push(el('section', { id: 'shipping', class: 'sec px' }, el('div', { class: 'wrap' }, head('07', '宅配', '怎麼訂、怎麼寄'),
+    el('div', { class: 'g g260 ship' }, (d.shipping || []).map(function (s) { return el('div', { class: 'cp' }, el('h3', null, s.title), el('p', null, s.body)); })))));
+
+  var lineNode = !c.line ? null : /^https:\/\//.test(c.line) ? el('a', { href: c.line, target: '_blank', rel: 'noopener' }, 'LINE 官方帳號') : c.line;
+  var mapHref = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.mapQuery || c.address || '');
+  function cc(k, v) { return el('div', { class: 'cc' }, el('p', { class: 'k' }, k), v); }
+  S.push(el('section', { id: 'contact', class: 'contact px' }, el('div', { class: 'wrap' },
+    el('h2', null, el('span', null, '要梨的時候，'), el('span', null, '直接跟我們說。')),
+    el('div', { class: 'g' },
+      c.phone ? cc('電話', el('p', { class: 'v' }, el('a', { href: 'tel:' + c.phone.replace(/[^\d+]/g, '') }, c.phone))) : null,
+      lineNode ? cc('LINE', el('p', { class: 'v' }, lineNode)) : null,
+      cc('果園位置', [el('p', { class: 'v' }, c.address), el('a', { href: mapHref, target: '_blank', rel: 'noopener' }, '在 Google 地圖開啟')]),
+      c.hours ? cc('營業時間', el('p', { class: 'v' }, c.hours)) : null))));
+
+  S.push(el('footer', { class: 'sf px' }, el('p', null, d.footer.left), el('p', { class: 'muted' }, d.footer.right, ' ', el('a', { href: '#admin' }, '管理後台'))));
+  if (isDirty()) S.push(el('div', { class: 'draftbar' }, '預覽中：這是尚未發布的草稿，訪客還看不到。', el('a', { href: '#admin' }, '回後台')));
+  root.append.apply(root, S);
+}
+
+/* ---------- admin: field helpers ---------- */
+function field(label, input, hint) {
+  var id = 'f' + (++uid); input.id = id;
+  return el('div', { class: 'field' }, el('label', { for: id }, label), input, hint ? el('p', { class: 'hint' }, hint) : null);
+}
+function fText(o, k, label, hint, ph) {
+  var i = el('input', { class: 'input', type: 'text', value: o[k] || '', placeholder: ph || '' });
+  i.addEventListener('input', function () { o[k] = i.value; changed(); });
+  return field(label, i, hint);
+}
+function fArea(o, k, label, hint, rows) {
+  var i = el('textarea', { class: 'input', rows: rows || 3 }); i.value = o[k] || '';
+  i.addEventListener('input', function () { o[k] = i.value; changed(); });
+  return field(label, i, hint);
+}
+function fNum(o, k, label, hint, ph) {
+  var i = el('input', { class: 'input', type: 'text', inputmode: 'numeric', value: o[k] === undefined || o[k] === '' ? '' : String(o[k]), placeholder: ph || '' });
+  i.addEventListener('input', function () { var n = parseInt(i.value.replace(/[^\d]/g, ''), 10); o[k] = isNaN(n) ? '' : n; changed(); });
+  return field(label, i, hint);
+}
+function fCheck(o, k, label, hint) {
+  var i = el('input', { type: 'checkbox', checked: !!o[k] });
+  i.addEventListener('change', function () { o[k] = i.checked; changed(); });
+  return el('div', null, el('label', { class: 'check' }, i, label), hint ? el('p', { class: 'hint', style: 'margin:-8px 0 14px 26px' }, hint) : null);
+}
+function fSelect(o, k, label, opts) {
+  var s = el('select', { class: 'input' }, opts.map(function (x) { return el('option', { value: x[0], selected: (o[k] || opts[0][0]) === x[0] }, x[1]); }));
+  s.addEventListener('change', function () { o[k] = s.value; changed(); });
+  return field(label, s);
+}
+function fTags(o, k, label, hint) {
+  var i = el('input', { class: 'input', type: 'text', value: (o[k] || []).join('、') });
+  i.addEventListener('input', function () { o[k] = i.value.split(/[、,，]/).map(function (x) { return x.trim(); }).filter(Boolean); changed(); });
+  return field(label, i, hint);
+}
+
+function collectImages() {
+  var s = new Set();
+  (function w(v) {
+    if (typeof v === 'string') { if (safeImg(v) && v.slice(0, 5) !== 'data:') s.add(v); }
+    else if (Array.isArray(v)) v.forEach(w);
+    else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { w(v[k]); });
+  })(draft);
+  return Array.from(s);
+}
+async function openLibrary(onPick) {
+  var list = collectImages();
+  try {
+    var as = cl() && cl().use ? await cl().use('assets') : null;
+    if (as && as.list) { var r = await as.list(); (r.assets || []).forEach(function (a) { var u = '/_blob/' + a.id; if (list.indexOf(u) < 0) list.push(u); }); }
+  } catch (e) {}
+  var close;
+  var grid = el('div', { class: 'libg' }, list.map(function (u) {
+    return el('button', { type: 'button', 'aria-label': '選用這張照片', onclick: function () { close(); onPick(u); } }, img(u, ''));
+  }));
+  close = modal('選用現有照片', list.length ? grid : el('p', null, '目前沒有可選的照片，請先上傳。'),
+    [el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () { close(); } }, '關閉')], true);
+}
+function prepImage(file) {
+  return createImageBitmap(file).then(function (bmp) {
+    var sc = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    var w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc);
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cv.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    return new Promise(function (res, rej) { cv.toBlob(function (b) { b ? res(b) : rej(new Error('encode')); }, 'image/jpeg', 0.86); });
+  }).catch(function () { return file; });
+}
+function fImage(o, k, label, noteKey) {
+  var pv = el('div', { class: 'pv' }), msg = el('p', { class: 'hint', style: 'margin:0' });
+  function refresh() { pv.replaceChildren(); var s = safeImg(o[k]); if (s) pv.append(el('img', { src: s, alt: '' })); else pv.append('尚無照片'); }
+  var file = el('input', { type: 'file', accept: 'image/*', hidden: true });
+  file.addEventListener('change', async function () {
+    var f = file.files && file.files[0]; file.value = ''; if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('請選擇圖片檔', true); return; }
+    try {
+      var as = cl() && cl().use ? await cl().use('assets') : null;
+      if (!as) { toast('只有被邀請的「編輯者」可以上傳照片。', true); return; }
+      msg.textContent = '上傳中…';
+      var r = await as.upload(await prepImage(f));
+      o[k] = r.id ? '/_blob/' + r.id : r.url; changed(); refresh(); msg.textContent = '已上傳';
+    } catch (e) { msg.textContent = ''; toast('上傳失敗：' + String((e && e.message) || e), true); }
+  });
+  refresh();
+  var wrap = el('div', { class: 'field' }, el('label', null, label),
+    el('div', { class: 'imgf' }, pv, el('div', { class: 'bt' },
+      el('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: function () { file.click(); } }, '上傳新照片'),
+      el('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: function () { openLibrary(function (u) { o[k] = u; changed(); refresh(); }); } }, '選用現有照片'),
+      o[k] !== undefined ? el('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: function () { o[k] = ''; changed(); refresh(); } }, '移除照片') : null,
+      msg, file)));
+  return wrap;
+}
+
+function listEditor(arr, opt) {
+  var wrap = el('div');
+  var list = el('div', { class: 'list' });
+  arr.forEach(function (item, i) {
+    var det = el('details', { class: 'item' });
+    if (openSet.has(item)) det.open = true;
+    det.addEventListener('toggle', function () { if (det.open) openSet.add(item); else openSet.delete(item); });
+    function mv(dir) { var j = i + dir; if (j < 0 || j >= arr.length) return; arr.splice(i, 1); arr.splice(j, 0, item); changed(); renderPanel(); }
+    var acts = el('span', { class: 'acts' },
+      el('button', { class: 'btn btn-secondary btn-sm', type: 'button', 'aria-label': '上移', disabled: i === 0, onclick: function (e) { e.preventDefault(); mv(-1); } }, '↑'),
+      el('button', { class: 'btn btn-secondary btn-sm', type: 'button', 'aria-label': '下移', disabled: i === arr.length - 1, onclick: function (e) { e.preventDefault(); mv(1); } }, '↓'),
+      el('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: async function (e) {
+        e.preventDefault();
+        if (await confirmBox('確定要刪除「' + (opt.title(item) || '這一筆') + '」嗎？按下「發布更新」之前，線上網站不會改變。', '刪除')) { arr.splice(arr.indexOf(item), 1); changed(); renderPanel(); }
+      } }, '刪除'));
+    det.append(el('summary', null, el('span', { class: 'sum' }, (i + 1) + '. ' + (opt.title(item) || '（未命名）'), opt.sub && opt.sub(item) ? el('small', null, opt.sub(item)) : null), acts),
+      el('div', { class: 'item-b' }, opt.body(item)));
+    list.append(det);
+  });
+  wrap.append(list, el('button', { class: 'btn btn-secondary', type: 'button', onclick: function () {
+    var n = opt.blank(); openSet.add(n); arr.push(n); changed(); renderPanel();
+  } }, '＋ 新增' + opt.noun));
+  if (!arr.length) wrap.prepend(el('p', { class: 'hint' }, '目前沒有項目。'));
+  return wrap;
+}
+function card(title, kids) { return el('section', { class: 'card' }, title ? el('h2', null, title) : null, kids); }
+
+/* ---------- admin: panels ---------- */
+var TABS = [['overview', '總覽'], ['home', '首頁與公告'], ['contact', '聯絡資訊'], ['products', '品種產品'], ['calendar', '產季月曆'], ['shop', '商品與價格'], ['grow', '栽培過程'], ['story', '果園故事'], ['photos', '照片集'], ['shipping', '宅配付款']];
+function todos() {
+  var d = draft, t = [];
+  if (!d.contact.phone) t.push(['contact', '尚未填寫電話（網站訂購區目前不會顯示電話）']);
+  if (!d.contact.line) t.push(['contact', '尚未填寫 LINE（網站訂購區目前不會顯示 LINE）']);
+  if (!d.contact.hours) t.push(['contact', '尚未填寫營業時間（網站訂購區目前不會顯示營業時間）']);
+  (d.shop || []).forEach(function (g) { if (g.visible !== false && !(Number(g.amount) > 0) && !g.price) t.push(['shop', '商品「' + g.name + '」尚未填寫價格']); });
+  (d.shop || []).length && !d.shopShowPrices && t.push(['shop', '目前網站不顯示商品價格（顯示「請來電洽詢」），要公開價格請到「商品與價格」開啟']);
+  (d.shipping || []).forEach(function (s) { if (/待商行確認/.test(s.body)) t.push(['shipping', '「' + s.title + '」還有「待商行確認」的文字要補']); });
+  if (/待商行確認/.test(d.shopFootnote || '')) t.push(['shop', '商品區下方的備註還寫著「待商行確認」']);
+  return t;
+}
+var P = {};
+P.overview = function () {
+  var t = todos();
+  return [
+    el('h1', null, '總覽'), el('p', { class: 'ad-sub' }, '在這裡修改網站上的文字、價格與照片。改完後按右上角「發布更新」，訪客才會看到新內容。'),
+    card('待補資料', t.length ? el('div', { class: 'todo' }, t.map(function (x) { return el('button', { type: 'button', onclick: function () { tab = x[0]; renderAdmin(); } }, x[1] + ' →'); })) : el('p', { class: 'ok', style: 'margin:0' }, '目前沒有待補項目。')),
+    card('使用方式', el('ol', { class: 'steps' },
+      el('li', null, '左邊選擇要修改的項目，直接改文字或換照片。'),
+      el('li', null, '想看改完的樣子，按右上角「預覽網站」（還沒發布，只有您看得到）。'),
+      el('li', null, '確認沒問題，按「發布更新」，網站就會更新。'),
+      el('li', null, '還沒發布前改錯了，可以按「放棄變更」回到線上版本。'))),
+    card('誰可以發布', el('p', { style: 'margin:0;font-size:14px' }, '只有被邀請為此頁面「編輯者」的人可以發布更新與上傳照片。一般訪客即使打開後台也無法改動線上網站。'))
+  ];
+};
+P.home = function () {
+  var d = draft;
+  return [el('h1', null, '首頁與公告'), el('p', { class: 'ad-sub' }, '網站最上方的形象區、數字重點與頁尾。'),
+    card('最新公告（顯示在網站最上方的橫幅）', [fCheck(d.announcement, 'show', '顯示公告橫幅'), fArea(d.announcement, 'text', '公告內容', '例如：今年豐水梨 6/20 開始出貨，歡迎預訂。', 2)]),
+    card('品牌名稱', el('div', { class: 'grid2' }, fText(d.brand, 'name', '商行名稱'), fText(d.brand, 'sub', '副標（農莊名稱）'))),
+    card('首頁形象區', [fTags(d.hero, 'tags', '標籤', '用「、」隔開，第一個會用黃色顯示。'), el('div', { class: 'grid2' }, fText(d.hero, 'title1', '大標題第一行'), fText(d.hero, 'title2', '大標題第二行')),
+      fArea(d.hero, 'intro', '簡介文字', '', 4), fImage(d.hero, 'image', '主視覺照片'), fText(d.hero, 'imageAlt', '照片說明', '給看不到圖片的訪客與搜尋引擎使用。')]),
+    card('數字重點（四格）', el('div', null, d.stats.map(function (s, i) { return el('div', { class: 'grid2' }, fText(s, 'value', '第 ' + (i + 1) + ' 格：數字／文字'), fText(s, 'label', '第 ' + (i + 1) + ' 格：說明')); }))),
+    card('頁尾', el('div', { class: 'grid2' }, fText(d.footer, 'left', '左側文字'), fText(d.footer, 'right', '右側文字')))];
+};
+P.contact = function () {
+  var c = draft.contact;
+  return [el('h1', null, '聯絡資訊'), el('p', { class: 'ad-sub' }, '顯示在網站最下方的訂購洽詢區。留空的欄位不會顯示。'),
+    card('', [el('div', { class: 'grid2' }, fText(c, 'phone', '電話', '', '例如 037-123456'), fText(c, 'line', 'LINE', '填 LINE ID（如 @abc123）；若貼上 https:// 開頭的加好友連結，網站會變成可點的連結。')),
+      fText(c, 'address', '果園位置（顯示文字）'), fText(c, 'mapQuery', '地圖搜尋關鍵字', '「在 Google 地圖開啟」會用這串文字搜尋；填完整地址最準。'),
+      fArea(c, 'hours', '營業時間', '可換行，例如：\n週一至週六 08:00–17:00\n週日公休', 4)])];
+};
+P.products = function () {
+  return [el('h1', null, '品種產品'), el('p', { class: 'ad-sub' }, '可新增、刪除、調整順序。暫時不賣的可以取消「顯示在網站上」，不用刪掉。'),
+    listEditor(draft.products, {
+      noun: '產品', title: function (p) { return p.name; }, sub: function (p) { return (p.visible === false ? '（已隱藏）' : '') + (p.season ? ' ' + p.season : ''); },
+      blank: function () { return { name: '新產品', desc: '', season: '', tag: 'accent', image: '', noImageText: '', visible: true }; },
+      body: function (p) { return [fCheck(p, 'visible', '顯示在網站上'), el('div', { class: 'grid2' }, fText(p, 'name', '名稱'), fText(p, 'season', '產季', '', '例如 7–8月')),
+        fArea(p, 'desc', '介紹文字', '', 3), fImage(p, 'image', '照片'), fArea(p, 'noImageText', '沒有照片時顯示的文字', '只有在沒放照片時才會出現。', 2), fSelect(p, 'tag', '產季標籤顏色', [['accent', '黃色'], ['neutral', '灰色']])]; }
+    })];
+};
+P.calendar = function () {
+  var cal = draft.calendar;
+  return [el('h1', null, '產季月曆'), el('p', { class: 'ad-sub' }, '出貨月曆表格。勾選「目前出貨中」的那列，網站上會出現綠色標示。'),
+    card('', fArea(cal, 'note', '表格上方說明', '', 2)),
+    listEditor(cal.rows, {
+      noun: '一列', title: function (r) { return r.month; }, sub: function (r) { return r.items + (r.active ? '　● 目前出貨中' : ''); },
+      blank: function () { return { month: '', items: '', note: '', active: false }; },
+      body: function (r) { return [el('div', { class: 'grid2' }, fText(r, 'month', '月份', '', '例如 7–8月'), fText(r, 'items', '品項')), fText(r, 'note', '備註／狀態'), fCheck(r, 'active', '目前出貨中')]; }
+    })];
+};
+P.shop = function () {
+  var d = draft;
+  function cats() { var r = ['禮盒', '整箱', '散裝', '季節水果', '加工品']; d.shop.forEach(function (g) { if (g.category && r.indexOf(g.category) < 0) r.unshift(g.category); }); return r; }
+  function fCat(g) {
+    var f = fText(g, 'category', '分類', '同分類的商品會排在一起，分類順序依商品在清單中第一次出現的位置。可直接輸入新分類。');
+    var dl = el('datalist', { id: 'catlist' }, cats().map(function (c) { return el('option', { value: c }); }));
+    f.querySelector('input').setAttribute('list', 'catlist'); f.append(dl); return f;
+  }
+  return [el('h1', null, '商品與價格'), el('p', { class: 'ad-sub' }, '網站上「選購商品」的所有品項：禮盒、整箱水梨、散裝、柿子、柑橘、草莓、加工品……都在這裡新增，沒有數量限制。'),
+    card('價格顯示', [fCheck(d, 'shopShowPrices', '在網站上公開顯示價格', '關閉時，所有商品都顯示「價格請來電或 LINE 洽詢」；開啟後，有填價格的商品會顯示價格。'), fArea(d, 'shopFootnote', '商品區下方備註', '留空就不顯示。', 2)]),
+    card('訂購清單（購物車）', [fCheck(d, 'cartEnabled', '開放訪客在網站上建立訂購清單', '訪客挑商品、填收件資料後，會產生一份訂單文字，複製後用 LINE 或電話傳給商行。系統不會自動收款或自動送出。'), fArea(d, 'cartNote', '訂購清單裡的說明文字', '', 3)]),
+    listEditor(d.shop, {
+      noun: '商品', title: function (g) { return g.name; }, sub: function (g) { return (g.category || '未分類') + (g.visible === false ? '（已隱藏）' : '') + (priceText(g) ? '　' + priceText(g) : ''); },
+      blank: function () { return { category: '', name: '新商品', spec: '', amount: '', unit: '', price: '', desc: '', image: '', status: 'available', visible: true }; },
+      body: function (g) { return [fCheck(g, 'visible', '顯示在網站上'), el('div', { class: 'grid2' }, fCat(g), fText(g, 'name', '商品名稱')),
+        el('div', { class: 'grid2' }, fText(g, 'spec', '規格', '', '例如 10 斤裝／約 20–24 顆'), fNum(g, 'amount', '單價（元）', '填數字，購物車才能算小計與合計。', '例如 880')),
+        el('div', { class: 'grid2' }, fText(g, 'unit', '單位', '', '例如 盒、箱、斤'), fText(g, 'price', '價格文字（選填）', '沒有固定單價時使用，例如「依大小 600–900 元」。有填單價則以單價為準。')),
+        fSelect(g, 'status', '供貨狀態', [['available', '供應中'], ['preorder', '預購中'], ['soon', '即將開賣'], ['soldout', '已售完']]),
+        fArea(g, 'desc', '說明', '', 3), fImage(g, 'image', '照片')]; }
+    })];
+};
+P.grow = function () {
+  return [el('h1', null, '栽培過程'), el('p', { class: 'ad-sub' }, '「一顆梨經過的手」每一個步驟，編號會依順序自動產生。'),
+    listEditor(draft.steps, {
+      noun: '步驟', title: function (s) { return s.title; }, blank: function () { return { title: '新步驟', desc: '', image: '' }; },
+      body: function (s) { return [fText(s, 'title', '步驟名稱'), fArea(s, 'desc', '說明', '', 3), fImage(s, 'image', '照片')]; }
+    })];
+};
+P.story = function () {
+  var st = draft.story;
+  return [el('h1', null, '果園故事'), el('p', { class: 'ad-sub' }, '「顧這片園子的人」的文字與照片。'),
+    card('故事文字（三段）', [fArea(st.paragraphs, 0, '第一段（較大字）', '', 4), fArea(st.paragraphs, 1, '第二段', '', 4), fArea(st.paragraphs, 2, '第三段', '', 3)]),
+    card('主要照片', [fImage(st, 'image', '照片'), fText(st, 'imageAlt', '照片說明')]),
+    card('小照片與圖說', listEditor(st.gallery, {
+      noun: '照片', title: function (g) { return g.caption; }, blank: function () { return { image: '', caption: '' }; },
+      body: function (g) { return [fText(g, 'caption', '圖說'), fImage(g, 'image', '照片')]; }
+    }))];
+};
+P.photos = function () {
+  return [el('h1', null, '照片集'), el('p', { class: 'ad-sub' }, '「園子的樣子」相簿，依順序排列。'),
+    listEditor(draft.photos, {
+      noun: '照片', title: function (p) { return p.alt; }, blank: function () { return { image: '', alt: '' }; },
+      body: function (p) { return [fImage(p, 'image', '照片'), fText(p, 'alt', '照片說明')]; }
+    })];
+};
+P.shipping = function () {
+  return [el('h1', null, '宅配付款'), el('p', { class: 'ad-sub' }, '訂購方式、出貨運費、付款與收貨說明，可自由增減區塊。'),
+    listEditor(draft.shipping, {
+      noun: '說明區塊', title: function (s) { return s.title; }, blank: function () { return { title: '新標題', body: '' }; },
+      body: function (s) { return [fText(s, 'title', '標題'), fArea(s, 'body', '內容', '', 5)]; }
+    })];
+};
+
+function renderPanel() {
+  if (!panelEl) return;
+  panelEl.replaceChildren.apply(panelEl, P[tab]());
+  Array.prototype.forEach.call(navEl.children, function (b) { b.setAttribute('aria-current', b.dataset.tab === tab ? 'true' : 'false'); });
+}
+function updateStatus() {
+  if (!statusEl) return;
+  var dirty = isDirty();
+  statusEl.textContent = publishing ? '發布中…' : dirty ? '有尚未發布的變更' : '已與線上網站相同';
+  statusEl.className = 'ad-status' + (dirty ? ' dirty' : '');
+  pubBtn.disabled = !dirty || publishing; discBtn.disabled = !dirty || publishing;
+}
+function renderAdmin() {
+  statusEl = el('span', { class: 'ad-status', role: 'status' });
+  pubBtn = el('button', { class: 'btn btn-primary', type: 'button', onclick: publish }, '發布更新');
+  discBtn = el('button', { class: 'btn btn-secondary', type: 'button', onclick: async function () {
+    if (await confirmBox('要放棄所有尚未發布的變更，回到線上網站目前的內容嗎？', '放棄變更')) { draft = clone(saved); changed(); renderPanel(); toast('已回到線上版本'); }
+  } }, '放棄變更');
+  navEl = el('nav', { class: 'ad-nav', 'aria-label': '後台項目' }, TABS.map(function (t) {
+    return el('button', { type: 'button', 'data-tab': t[0], onclick: function () { tab = t[0]; renderPanel(); window.scrollTo(0, 0); } }, t[1]);
+  }));
+  panelEl = el('main', { class: 'ad-main' });
+  $('admin').replaceChildren(
+    el('div', { class: 'ad-top' },
+      el('div', { class: 'ad-l' }, el('span', { class: 'ad-ttl' }, draft.brand.name + ' 後台'), statusEl),
+      el('div', { class: 'ad-r' }, el('a', { class: 'btn btn-secondary', href: '#' }, '預覽網站'), discBtn, pubBtn)),
+    el('div', { class: 'ad-body' }, navEl, panelEl));
+  renderPanel(); updateStatus();
+}
+
+/* ---------- routing ---------- */
+function route() {
+  var adm = location.hash === '#admin';
+  $('admin').hidden = !adm; $('site').hidden = adm;
+  if (adm) { renderAdmin(); window.scrollTo(0, 0); document.title = draft.brand.name + ' 後台'; }
+  else if (stale) { renderSite(); }
+  else document.title = draft.brand.name + ' × ' + draft.brand.sub + '｜苗栗大湖水梨';
+}
+window.addEventListener('hashchange', route);
+renderSite();
+route();
+})();
 </script>
 </body>
 </html>
